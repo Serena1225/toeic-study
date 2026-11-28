@@ -2,7 +2,11 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="토익 P5" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2358CC02'/%3E%3Cstop offset='100%25' stop-color='%2346A302'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='88' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='64' fill='%23FFFFFF'%3EP5%3C/text%3E%3Ctext x='90' y='132' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='26' fill='%23D7FFB8'%3ETOEIC%3C/text%3E%3C/svg%3E" />
   <title>TOEIC Part 5 마스터 | 1초 컷 기출 & 연어 트레이너</title>
 
   <!-- Tailwind CSS -->
@@ -158,6 +162,16 @@
       box-shadow: 0 1px 0 0 #E5E5E5 !important;
     }
 
+    /* 2x3 One-Screen Deck Tile */
+    .deck-tile {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      user-select: none;
+    }
+    .deck-tile:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 var(--tile-shadow, #E5E5E5) !important;
+    }
+
     /* Option Card Styling */
     .option-card {
       border: 2px solid #E5E5E5;
@@ -293,902 +307,107 @@
   <div id="app" class="app-shell"></div>
 
   <!-- Custom Modal Root -->
-  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-5 backdrop-blur-[2px]"></div>
+  <div id="modal-root" onclick="if(event.target === this) closeModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-5 backdrop-blur-[2px]"></div>
 
   <script>
     /**
      * =========================================================================
-     * 1. SOUND ENGINE (Web Audio API)
-     * =========================================================================
-     */
-    const SoundEngine = (() => {
-      let ctx = null;
-      function getCtx() {
-        if (!ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) ctx = new AudioContext();
-        }
-        if (ctx && ctx.state === 'suspended') ctx.resume();
-        return ctx;
-      }
-      function playTone(freq, startOffset, duration, type = 'sine', volume = 0.13) {
-        if (!state || !state.soundEnabled) return;
-        try {
-          const audio = getCtx();
-          if (!audio) return;
-          const osc = audio.createOscillator();
-          const gain = audio.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, audio.currentTime + startOffset);
-          gain.gain.setValueAtTime(0.001, audio.currentTime + startOffset);
-          gain.gain.exponentialRampToValueAtTime(volume, audio.currentTime + startOffset + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + startOffset + duration);
-          osc.connect(gain);
-          gain.connect(audio.destination);
-          osc.start(audio.currentTime + startOffset);
-          osc.stop(audio.currentTime + startOffset + duration + 0.02);
-        } catch (e) {}
-      }
-      return {
-        tap() { playTone(520, 0, 0.045, 'triangle', 0.06); },
-        correct() {
-          playTone(523.25, 0, 0.13, 'sine', 0.13);
-          playTone(659.25, 0.08, 0.15, 'sine', 0.13);
-          playTone(783.99, 0.15, 0.25, 'sine', 0.14);
-        },
-        wrong() {
-          playTone(260, 0, 0.15, 'triangle', 0.13);
-          playTone(210, 0.12, 0.22, 'triangle', 0.12);
-        },
-        complete() {
-          playTone(523.25, 0, 0.15, 'sine', 0.12);
-          playTone(659.25, 0.09, 0.15, 'sine', 0.12);
-          playTone(783.99, 0.18, 0.15, 'sine', 0.12);
-          playTone(1046.50, 0.27, 0.4, 'sine', 0.15);
-        }
-      };
-    })();
-
-    /**
-     * =========================================================================
-     * 2. METADATA FOR SPECIAL SETS & 4 CORE PART 5 UNITS
-     * =========================================================================
-     */
-    const SPECIAL_META = {
-      urgent35: {
-        id: 'urgent35',
-        title: '1초어휘 긴급처방전 35제',
-        badge: '1초어휘 35제',
-        icon: '🔥',
-        color: '#A855F7',
-        darkColor: '#7E22CE',
-        softBg: '#F3E8FF'
-      },
-      colloc35: {
-        id: 'colloc35',
-        title: '혼동어휘 1초컷! 연어 35제',
-        badge: '혼동연어 35제',
-        icon: '⚡',
-        color: '#14B8A6',
-        darkColor: '#0F766E',
-        softBg: '#CCFBF1'
-      },
-      speed15: {
-        id: 'speed15',
-        title: '스피드 PART 5 단서찾기 15제',
-        badge: '단서찾기 15제',
-        icon: '⏱️',
-        color: '#58CC02',
-        darkColor: '#3E8E00',
-        softBg: '#E6FFD1'
-      },
-      biz25: {
-        id: 'biz25',
-        title: '토익 비즈니스 고급 연어 25',
-        badge: '고급연어 25',
-        icon: '👑',
-        color: '#1E293B',
-        darkColor: '#0F172A',
-        softBg: '#FEF3C7'
-      },
-      hq30: {
-        id: 'hq30',
-        title: '고퀄 1초 연어 + 혼동어휘 특집전 30제',
-        badge: '고퀄연어 30제',
-        icon: '💎',
-        color: '#EC4899',
-        darkColor: '#BE185D',
-        softBg: '#FCE7F3'
-      }
-    };
-
-    const UNITS = [
-      { id: 'collocation', title: '콜로케이션', subtitle: '빈출 어휘 조합 · 짝꿍 표현', badge: '콜로케이션', icon: '🧩', color: '#58CC02', darkColor: '#46A302', softBg: '#EEFFD9' },
-      { id: 'verb_prep', title: '동사 & 전치사', subtitle: '자동사·타동사 및 필수 전치사', badge: '동사·전치사', icon: '🔗', color: '#1CB0F6', darkColor: '#1899D6', softBg: '#E6F7FF' },
-      { id: 'tense', title: '시제 & 수일치', subtitle: '시간 부사절 · 완료시제 · 가정법', badge: '시제·수일치', icon: '⏳', color: '#FFC800', darkColor: '#B88B00', softBg: '#FFF8D6' },
-      { id: 'word_form', title: '품사 & 형태', subtitle: '명사·형용사·부사·분사 1초 컷', badge: '품사·형태', icon: '🎯', color: '#CE82FF', darkColor: '#9333EA', softBg: '#F6E8FF' }
-    ];
-
-    /**
-     * =========================================================================
-     * 3. SET D DATA: 토익 비즈니스 고급 연어 25 (Card Study + Blank Quiz)
-     * =========================================================================
-     */
-    const BIZ_COLLOCATIONS_25 = [
-      {
-        id: 'biz_1', num: 1,
-        term: 'hard evidence / hard facts',
-        meaning: '확실한 증거 / 명백한 사실',
-        sentence: 'We need **hard evidence** to support the claim.',
-        translation: '우리는 그 주장을 뒷받침할 **확실한 증거**가 필요하다.',
-        quizSentence: 'We need ___ to support the claim.',
-        quizAnswer: 'hard evidence',
-        distractors: ['passing reference', 'casual fare', 'likely outcome']
-      },
-      {
-        id: 'biz_2', num: 2,
-        term: 'retrieve data',
-        meaning: '데이터를 검색하다, 데이터를 불러오다',
-        sentence: 'The system failed to **retrieve data** from the server.',
-        translation: '시스템이 서버에서 **데이터를 불러오는** 데 실패했다.',
-        quizSentence: 'The system failed to ___ from the server.',
-        quizAnswer: 'retrieve data',
-        distractors: ['sustain damage', 'relax restrictions', 'relay a message']
-      },
-      {
-        id: 'biz_3', num: 3,
-        term: 'sustain damage',
-        meaning: '피해를 입다',
-        sentence: 'The parking structure **sustained damage** during the storm.',
-        translation: '그 주차건물은 폭풍이 몰아치는 동안 **손상을 입었다**.',
-        quizSentence: 'The parking structure ___ during the storm.',
-        quizAnswer: 'sustained damage',
-        distractors: ['retrieved data', 'spared no expense', 'raised its profile']
-      },
-      {
-        id: 'biz_4', num: 4,
-        term: 'provisionally approve',
-        meaning: '잠정적으로 승인하다',
-        sentence: 'The committee **provisionally approved** the proposal.',
-        translation: '위원회는 그 제안을 **잠정적으로 승인했다**.',
-        quizSentence: 'The committee ___ the proposal.',
-        quizAnswer: 'provisionally approved',
-        distractors: ['relaxed restrictions on', 'exerted pressure on', 'acknowledged']
-      },
-      {
-        id: 'biz_5', num: 5,
-        term: 'walk-in appointment',
-        meaning: '예약 없는 방문(진료/상담), 당일 현장 접수(예약)',
-        sentence: 'The clinic accepts **walk-in appointments** on weekdays.',
-        translation: '해당 병원은 평일에 **예약 없이 방문하는 환자**를 받습니다.',
-        quizSentence: 'The clinic accepts ___ on weekdays.',
-        quizAnswer: 'walk-in appointments',
-        distractors: ['qualifying purchases', 'legal proceedings', 'permanent exhibitions']
-      },
-      {
-        id: 'biz_6', num: 6,
-        term: 'passing reference',
-        meaning: '잠깐 언급, 간단한 언급',
-        sentence: 'He made a **passing reference** to the issue.',
-        translation: '그는 그 문제에 대해 **잠깐 언급**했다.',
-        quizSentence: 'He made a ___ to the issue.',
-        quizAnswer: 'passing reference',
-        distractors: ['remote possibility', 'unbeatable deal', 'walk-in appointment']
-      },
-      {
-        id: 'biz_7', num: 7,
-        term: 'exert pressure on',
-        meaning: '~에 압력(압박)을 가하다',
-        sentence: 'Investors are **exerting pressure on** the company to cut costs.',
-        translation: '투자자들은 비용을 절감하라고 회사**에 압력을 가하고** 있다.',
-        quizSentence: 'Investors are ___ the company to cut costs.',
-        quizAnswer: 'exerting pressure on',
-        distractors: ['aligning with', 'relaying a message to', 'honoring the request of']
-      },
-      {
-        id: 'biz_8', num: 8,
-        term: '~ outreach',
-        meaning: '~지원 활동, ~지원 프로그램',
-        sentence: '**educational outreach** (교육 지원·보급 활동) / **community outreach** (지역사회 지원 활동) / **outreach program** (대외 지원 프로그램)',
-        translation: '교육 지원·보급 활동 / 지역사회 지원 활동 / 대외 지원 프로그램',
-        quizSentence: 'The museum launched a community ___ program to support local schools.',
-        quizAnswer: 'outreach',
-        distractors: ['proceedings', 'presence', 'fare']
-      },
-      {
-        id: 'biz_9', num: 9,
-        term: 'preferential access',
-        meaning: '우선 이용 권한, 우선 접근권',
-        sentence: 'Members receive **preferential access** to the facility.',
-        translation: '회원들은 해당 시설을 **우선 이용할 수** 있다.',
-        quizSentence: 'Members receive ___ to the facility.',
-        quizAnswer: 'preferential access',
-        distractors: ['casual fare', 'hard evidence', 'meeting proceedings']
-      },
-      {
-        id: 'biz_10', num: 10,
-        term: 'qualifying purchases',
-        meaning: '혜택 적용 대상 구매, 자격 요건을 충족하는 구매',
-        sentence: 'Free shipping is available on **qualifying purchases**.',
-        translation: '**특정 조건을 충족하는 구매**에는 무료 배송이 제공됩니다.',
-        quizSentence: 'Free shipping is available on ___.',
-        quizAnswer: 'qualifying purchases',
-        distractors: ['walk-in appointments', 'legal proceedings', 'likely outcomes']
-      },
-      {
-        id: 'biz_11', num: 11,
-        term: "align with one's values",
-        meaning: '~의 가치관과 일치하다, ~의 가치에 부합하다',
-        sentence: 'The policy **aligns with our values**.',
-        translation: '그 정책은 **우리의 가치관과 일치한다**.',
-        quizSentence: 'The policy ___.',
-        quizAnswer: 'aligns with our values',
-        distractors: ['spares no expense', 'sustains damage', 'retrieves data']
-      },
-      {
-        id: 'biz_12', num: 12,
-        term: "expand one's online presence",
-        meaning: '온라인상에서의 입지를 확대하다',
-        sentence: 'The retailer is **expanding its online presence**.',
-        translation: '해당 소매업체는 **온라인 입지를 넓히고** 있다.',
-        quizSentence: 'The retailer is ___.',
-        quizAnswer: 'expanding its online presence',
-        distractors: ['relaxing its restrictions', 'acknowledging the merger', 'relaying the message']
-      },
-      {
-        id: 'biz_13', num: 13,
-        term: 'relax restrictions',
-        meaning: '규제를 완화하다',
-        sentence: 'The city has **relaxed restrictions** on outdoor events.',
-        translation: '시는 야외 행사에 대한 **제한을 완화했다**.',
-        quizSentence: 'The city has ___ on outdoor events.',
-        quizAnswer: 'relaxed restrictions',
-        distractors: ['exerted pressure', 'sustained damage', 'retrieved data']
-      },
-      {
-        id: 'biz_14', num: 14,
-        term: 'casual fare',
-        meaning: '가벼운 식사, 간단한 음식',
-        sentence: 'The café serves **casual fare**.',
-        translation: '그 카페는 **간단한 음식**을 제공한다.',
-        quizSentence: 'The café serves ___.',
-        quizAnswer: 'casual fare',
-        distractors: ['hard evidence', 'preferential access', 'legal proceedings']
-      },
-      {
-        id: 'biz_15', num: 15,
-        term: 'meeting proceedings',
-        meaning: '회의록, 회의 진행 내용',
-        sentence: 'She reviewed the **meeting proceedings**.',
-        translation: '그녀는 **회의록**을 검토했습니다.',
-        quizSentence: 'She reviewed the ___.',
-        quizAnswer: 'meeting proceedings',
-        distractors: ['permanent exhibition', 'unbeatable deal', 'remote possibility']
-      },
-      {
-        id: 'biz_16', num: 16,
-        term: 'legal proceedings',
-        meaning: '법적 절차',
-        sentence: 'The **legal proceedings** were delayed.',
-        translation: '**법적 절차**가 지연되었습니다.',
-        quizSentence: 'The ___ were delayed.',
-        quizAnswer: 'legal proceedings',
-        distractors: ['qualifying purchases', 'walk-in appointments', 'casual fare']
-      },
-      {
-        id: 'biz_17', num: 17,
-        term: "raise one's profile",
-        meaning: '자신의 인지도나 위상을 높이다',
-        sentence: 'The award **raised his profile** significantly.',
-        translation: '그 수상으로 **그의 인지도가** 크게 **높아졌다**.',
-        quizSentence: 'The award ___ significantly.',
-        quizAnswer: 'raised his profile',
-        distractors: ['spared no expense', 'honored his request', 'sustained damage']
-      },
-      {
-        id: 'biz_18', num: 18,
-        term: 'relay a message',
-        meaning: '메시지를 전달하다',
-        sentence: 'Please **relay the message** to your supervisor.',
-        translation: '상사에게 **그 메시지를 전달해** 주세요.',
-        quizSentence: 'Please ___ to your supervisor.',
-        quizAnswer: 'relay the message',
-        distractors: ['acknowledge the merger', 'retrieve the data', 'relax restrictions']
-      },
-      {
-        id: 'biz_19', num: 19,
-        term: 'unbeatable deal',
-        meaning: '파격적인 조건의 거래',
-        sentence: 'We are offering an **unbeatable deal** on selected furniture.',
-        translation: '일부 가구에 대해 **최고의 할인 혜택**을 제공하고 있다.',
-        quizSentence: 'We are offering an ___ on selected furniture.',
-        quizAnswer: 'unbeatable deal',
-        distractors: ['outreach program', 'passing reference', 'likely outcome']
-      },
-      {
-        id: 'biz_20', num: 20,
-        term: "honor one's request",
-        meaning: '~의 요청을 들어주다',
-        sentence: "The hotel agreed to **honor the guest's request** for a late checkout.",
-        translation: '호텔은 **투숙객의** 늦은 체크아웃 **요청을 들어주기로** 했다.',
-        quizSentence: 'The hotel agreed to ___ for a late checkout.',
-        quizAnswer: "honor the guest's request",
-        distractors: ['acknowledge the merger', 'expand its online presence', 'exert pressure on']
-      },
-      {
-        id: 'biz_21', num: 21,
-        term: 'permanent exhibition',
-        meaning: '상설 전시회',
-        sentence: 'Admission to the **permanent exhibition** is free.',
-        translation: '**상설 전시** 관람은 무료입니다.',
-        quizSentence: 'Admission to the ___ is free.',
-        quizAnswer: 'permanent exhibition',
-        distractors: ['meeting proceedings', 'preferential access', 'walk-in appointment']
-      },
-      {
-        id: 'biz_22', num: 22,
-        term: 'acknowledge the merger',
-        meaning: '합병을 인정하다, 합병 사실을 공식적으로 확인하다',
-        sentence: 'The company officially **acknowledged the merger** last week.',
-        translation: '그 회사는 지난주 **합병 사실을** 공식적으로 **인정했다**.',
-        quizSentence: 'The company officially ___ last week.',
-        quizAnswer: 'acknowledged the merger',
-        distractors: ['sustained damage', 'relayed the message', 'spared no expense']
-      },
-      {
-        id: 'biz_23', num: 23,
-        term: 'likely outcome',
-        meaning: '가능성이 높은 결과',
-        sentence: 'A delay in production is the most **likely outcome**.',
-        translation: '생산 지연이 가장 **가능성 높은 결과**다.',
-        quizSentence: 'A delay in production is the most ___.',
-        quizAnswer: 'likely outcome',
-        distractors: ['remote possibility', 'casual fare', 'unbeatable deal']
-      },
-      {
-        id: 'biz_24', num: 24,
-        term: 'remote possibility',
-        meaning: '희박한 가능성',
-        sentence: 'There is a **remote possibility** of further delays.',
-        translation: '추가 지연 **가능성은 매우 희박**하다.',
-        quizSentence: 'There is a ___ of further delays.',
-        quizAnswer: 'remote possibility',
-        distractors: ['likely outcome', 'passing reference', 'hard evidence']
-      },
-      {
-        id: 'biz_25', num: 25,
-        term: 'spare no expense',
-        meaning: '비용을 아끼지 않다',
-        sentence: 'The hotel **spared no expense** on its new facilities.',
-        translation: '호텔은 새로운 시설에 **비용을 아끼지 않았다**.',
-        quizSentence: 'The hotel ___ on its new facilities.',
-        quizAnswer: 'spared no expense',
-        distractors: ['sustained damage', 'relaxed restrictions', 'raised its profile']
-      }
-    ];
-
-    /**
-     * =========================================================================
-     * 4. QUESTION BANK (Set A: 35, Set B: 35, Set C: 15, Core Units: 36 = 121 Qs)
-     * =========================================================================
-     */
-    const QUESTION_BANK = [
-      // -----------------------------------------------------------------------
-      // SET A: 🔥 1초어휘 긴급처방전 35제 (inline)
-      // -----------------------------------------------------------------------
-      { id: 'urg_1', num: 1, type: 'inline', category: 'urgent35', tag: '1초어휘 #1', sentence: 'The new policy will take ___ on Monday.', options: ['effect', 'turn', 'action'], answer: 0, keyPoint: 'take effect = 발효되다, 시행되다', explanation: '정책·규정이 효력을 발휘하거나 시행될 때 쓰는 토익 최빈출 콜로케이션은 take effect입니다.', translation: '새 정책은 월요일에 발효(시행)될 것입니다.' },
-      { id: 'urg_2', num: 2, type: 'inline', category: 'urgent35', tag: '1초어휘 #2', sentence: 'a ___ competitive market', options: ['high', 'height', 'highly'], answer: 2, keyPoint: 'highly competitive = 매우 경쟁적인', explanation: '형용사 competitive를 수식하는 부사 자리이며, 정도 강조 부사 highly와 단골 짝꿍을 이룹니다.', translation: '매우 경쟁이 치열한 시장' },
-      { id: 'urg_3', num: 3, type: 'inline', category: 'urgent35', tag: '1초어휘 #3', sentence: 'Please ___ the application deadline.', options: ['meet', 'arrive', 'approach'], answer: 0, keyPoint: 'meet the deadline = 마감 기한을 맞추다', explanation: '마감 기한(deadline)이나 요건을 "충족하다/맞추다"는 무조건 동사 meet을 고릅니다.', translation: '지원 마감 기한을 지켜 주시기 바랍니다.' },
-      { id: 'urg_4', num: 4, type: 'inline', category: 'urgent35', tag: '1초어휘 #4', sentence: 'a ___ anticipated product launch', options: ['very', 'widely', 'clearly'], answer: 1, keyPoint: 'widely anticipated = 널리 기대되는', explanation: '과거분사 anticipated와 결합해 "널리 기대되는"을 만드는 짝꿍 부사는 widely입니다.', translation: '널리 기대를 모으고 있는 신제품 출시' },
-      { id: 'urg_5', num: 5, type: 'inline', category: 'urgent35', tag: '1초어휘 #5', sentence: 'in ___ with safety regulations', options: ['compliance', 'observance'], answer: 0, keyPoint: 'in compliance with ~ = ~을 준수하여', explanation: '전치사 with와 결합하는 표현은 in compliance with입니다. observance는 보통 in observance of로 쓰입니다.', translation: '안전 규정을 준수하여' },
-      { id: 'urg_6', num: 6, type: 'inline', category: 'urgent35', tag: '1초어휘 #6', sentence: 'at no ___ cost to customers', options: ['addition', 'additional', 'additionally'], answer: 1, keyPoint: 'at no additional cost = 추가 비용 없이', explanation: '명사 cost를 수식하는 형용사 자리입니다. "at no additional cost"를 덩어리로 암기하세요.', translation: '고객에게 추가 비용 없이' },
-      { id: 'urg_7', num: 7, type: 'inline', category: 'urgent35', tag: '1초어휘 #7', sentence: 'We ___ for any inconvenience.', options: ['regret', 'apologize'], answer: 1, keyPoint: 'apologize for + 명사 (자동사)', explanation: '빈칸 뒤에 전치사 for가 있으므로 자동사 apologize가 정답입니다. regret은 타동사로 for 없이 씁니다.', translation: '불편을 끼쳐 드려 사과드립니다.' },
-      { id: 'urg_8', num: 8, type: 'inline', category: 'urgent35', tag: '1초어휘 #8', sentence: 'a ___ response from customer support', options: ['timely', 'punctual'], answer: 0, keyPoint: 'timely response = 시의적절한/신속한 응답', explanation: 'timely는 response, manner와 자주 쓰이며, punctual은 사람·기차의 시간 엄수에 주로 씁니다.', translation: '고객 지원팀의 신속한 응답' },
-      { id: 'urg_9', num: 9, type: 'inline', category: 'urgent35', tag: '1초어휘 #9', sentence: '___ you need further assistance, contact the help desk.', options: ['Whether', 'If', 'Unless'], answer: 1, keyPoint: 'If + 주어 + 동사, 명령문 (~한다면 …하라)', explanation: '조건의 부사절(~한다면)을 이끄는 접속사 If가 문맥상 자연스럽습니다.', translation: '추가 도움이 필요하시면 안내 데스크로 연락해 주십시오.' },
-      { id: 'urg_10', num: 10, type: 'inline', category: 'urgent35', tag: '1초어휘 #10', sentence: "a ___ buyer's inspection report", options: ['prospective', 'respective'], answer: 0, keyPoint: 'prospective buyer = 잠재적 구매자', explanation: 'prospective(장래의, 잠재적인)는 buyer, client와 단골 조합입니다. respective(각각의)는 주로 복수명사와 씁니다.', translation: '잠재적 구매자의 점검 보고서' },
-      { id: 'urg_11', num: 11, type: 'inline', category: 'urgent35', tag: '1초어휘 #11', sentence: 'Please submit your expense report ___ Friday afternoon.', options: ['until', 'by', 'during'], answer: 1, keyPoint: 'submit + by + 마감시점 (~까지 완료)', explanation: 'submit처럼 완료 동작의 마감 기한 앞에는 by를 씁니다. until은 상태·동작의 지속에 사용합니다.', translation: '금요일 오후까지 경비 보고서를 제출해 주시기 바랍니다.' },
-      { id: 'urg_12', num: 12, type: 'inline', category: 'urgent35', tag: '1초어휘 #12', sentence: 'Due to a clerical error, the invoice showed an ___ balance of $10.00.', options: ['outstanding', 'remained'], answer: 0, keyPoint: 'outstanding balance = 미지급 잔액', explanation: 'outstanding은 "미지급된" 뜻으로 balance와 빈출됩니다. remain은 자동사라 remained로 명사 수식이 불가합니다.', translation: '사무 착오로 청구서에 10달러의 미지급 잔액이 표시되었습니다.' },
-      { id: 'urg_13', num: 13, type: 'inline', category: 'urgent35', tag: '1초어휘 #13', sentence: 'The proposal is still ___ review.', options: ['below', 'under', 'among'], answer: 1, keyPoint: 'under review = 검토 중인', explanation: '진행 중인 상태를 나타내는 고정 표현 under review(검토 중인), under construction(공사 중인)을 기억하세요.', translation: '그 제안서는 여전히 검토 중입니다.' },
-      { id: 'urg_14', num: 14, type: 'inline', category: 'urgent35', tag: '1초어휘 #14', sentence: '___ prior notice, the service may be discontinued.', options: ['Without', 'Unless', 'Except'], answer: 0, keyPoint: 'without prior notice = 사전 통지 없이', explanation: '뒤에 명사구(prior notice)만 왔으므로 전치사 Without이 정답입니다. Unless는 접속사입니다.', translation: '사전 통지 없이 서비스가 중단될 수 있습니다.' },
-      { id: 'urg_15', num: 15, type: 'inline', category: 'urgent35', tag: '1초어휘 #15', sentence: 'The new scheduling system will ___ employees greater flexibility.', options: ['afford', 'purchase', 'acquire'], answer: 0, keyPoint: 'afford + 사람 + 사물 (4형식) = ~에게 …을 제공하다', explanation: 'afford는 4형식으로 "사람에게 기회·유연성 등을 제공하다/주다"라는 뜻으로 고득점에 자주 출제됩니다.', translation: '새 일정 관리 시스템은 직원들에게 더 큰 유연성을 제공할 것입니다.' },
-      { id: 'urg_16', num: 16, type: 'inline', category: 'urgent35', tag: '1초어휘 #16', sentence: 'a ___ of highly qualified candidates', options: ['scope', 'pool', 'degree'], answer: 1, keyPoint: 'a pool of candidates = 지원자 풀(집단)', explanation: 'a pool of는 인재·지원자 등이 모여 있는 집단(풀)을 뜻하는 빈출 콜로케이션입니다.', translation: '자격을 충분히 갖춘 지원자 집단(풀)' },
-      { id: 'urg_17', num: 17, type: 'inline', category: 'urgent35', tag: '1초어휘 #17', sentence: 'The equipment is ___ good working order.', options: ['on', 'at', 'in'], answer: 2, keyPoint: 'in good working order = 작동 상태가 양호한', explanation: '상태를 나타내는 고정 전치사구 "in good working order"입니다.', translation: '그 장비는 작동 상태가 양호합니다.' },
-      { id: 'urg_18', num: 18, type: 'inline', category: 'urgent35', tag: '1초어휘 #18', sentence: 'The company has ___ a reputation for reliability.', options: ['earned', 'performed', 'conducted'], answer: 0, keyPoint: 'earn a reputation for = ~로 명성을 얻다', explanation: 'reputation(명성)을 "얻다/쌓다"는 동사 earn(또는 gain, build)이 정답입니다.', translation: '그 회사는 신뢰성으로 명성을 얻었습니다.' },
-      { id: 'urg_19', num: 19, type: 'inline', category: 'urgent35', tag: '1초어휘 #19', sentence: 'The revised figures are ___ accurate.', options: ['reasonable', 'reason', 'reasonably'], answer: 2, keyPoint: 'reasonably accurate = 상당히/비교적 정확한', explanation: '형용사 accurate를 수식하는 부사 자리입니다. reasonably는 "비교적, 상당히" 뜻으로 자주 쓰입니다.', translation: '수정된 수치는 비교적 정확합니다.' },
-      { id: 'urg_20', num: 20, type: 'inline', category: 'urgent35', tag: '1초어휘 #20', sentence: 'in ___ of the scheduled departure', options: ['forward', 'advance', 'previous'], answer: 1, keyPoint: 'in advance of ~ = ~에 앞서, 미리', explanation: '전치사구 "in advance of(~에 앞서, ~보다 미리)"는 파트 5·6·7 필수 표현입니다.', translation: '예정된 출발에 앞서' },
-      { id: 'urg_21', num: 21, type: 'inline', category: 'urgent35', tag: '1초어휘 #21', sentence: 'The supplier failed to ___ its contractual obligations.', options: ['achieve', 'accomplish', 'fulfill'], answer: 2, keyPoint: 'fulfill obligations = 의무를 이행하다', explanation: 'obligation(의무), duty(책무)를 이행하다는 fulfill이 정답입니다. achieve/accomplish는 주로 goal과 씁니다.', translation: '그 공급업체는 계약상 의무를 이행하지 못했습니다.' },
-      { id: 'urg_22', num: 22, type: 'inline', category: 'urgent35', tag: '1초어휘 #22', sentence: 'The contract is ___ binding.', options: ['legal', 'legally', 'legality'], answer: 1, keyPoint: 'legally binding = 법적 구속력이 있는', explanation: '형용사 binding을 수식하는 부사 자리이며 legally binding은 계약서 단골 표현입니다.', translation: '그 계약은 법적 구속력이 있습니다.' },
-      { id: 'urg_23', num: 23, type: 'inline', category: 'urgent35', tag: '1초어휘 #23', sentence: 'Please retain the receipt for future ___.', options: ['referral', 'referring', 'reference'], answer: 2, keyPoint: 'for future reference = 추후 참고를 위해', explanation: 'for future reference는 "추후 참고를 위해"라는 고정 표현입니다. referral은 "추천/소개" 뜻입니다.', translation: '추후 참고를 위해 영수증을 보관해 주시기 바랍니다.' },
-      { id: 'urg_24', num: 24, type: 'inline', category: 'urgent35', tag: '1초어휘 #24', sentence: 'The discount is available for a ___ time only.', options: ['limiting', 'limited', 'limitation'], answer: 1, keyPoint: 'for a limited time only = 한정된 기간 동안만', explanation: '명사 time을 수식하며 "제한된/한정된"이라는 수동 의미의 형용사 limited가 정답입니다.', translation: '이 할인은 한정된 기간 동안만 이용 가능합니다.' },
-      { id: 'urg_25', num: 25, type: 'inline', category: 'urgent35', tag: '1초어휘 #25', sentence: 'The delay was ___ to a shortage of materials.', options: ['contributed', 'attributed', 'distributed'], answer: 1, keyPoint: 'be attributed to = ~에 기인하다', explanation: '원인을 설명할 때는 수동태 "be attributed to"를 씁니다.', notes: ['contribute to가 기부의 의미가 아닌 "원인이 되다"의 의미일 때는 수동태 X'], translation: '그 지연은 자재 부족에 기인했습니다.' },
-      { id: 'urg_26', num: 26, type: 'inline', category: 'urgent35', tag: '1초어휘 #26', sentence: 'The findings are ___ with previous research.', options: ['considerate', 'consistent', 'constant'], answer: 1, keyPoint: 'be consistent with = ~와 일치하다', explanation: '전치사 with와 결합해 "~와 일치하다/부합하다"를 뜻하는 형용사는 consistent입니다.', translation: '그 연구 결과는 이전 연구와 일치합니다.' },
-      { id: 'urg_27', num: 27, type: 'inline', category: 'urgent35', tag: '1초어휘 #27', sentence: 'The figures are ___ of all applicable taxes.', options: ['including', 'inclusion', 'inclusive'], answer: 2, keyPoint: 'be inclusive of = ~을 포함하는', explanation: 'be동사 뒤 형용사 보어 자리이며 전치사 of와 결합해 "be inclusive of"를 만듭니다.', translation: '해당 금액은 모든 적용 세금을 포함합니다.' },
-      { id: 'urg_28', num: 28, type: 'inline', category: 'urgent35', tag: '1초어휘 #28', sentence: 'The report provides ___ into consumer behavior.', options: ['insights', 'outlooks', 'sights'], answer: 0, keyPoint: 'provide insights into = ~에 대한 통찰력을 제공하다', explanation: '전치사 into와 짝을 이루어 "~에 대한 통찰력/이해"를 뜻하는 명사는 insights입니다.', translation: '그 보고서는 소비자 행동에 대한 통찰력을 제공합니다.' },
-      { id: 'urg_29', num: 29, type: 'inline', category: 'urgent35', tag: '1초어휘 #29', sentence: 'The hotel will ___ the cancellation fee as a courtesy.', options: ['withdraw', 'dismiss', 'waive'], answer: 2, keyPoint: 'waive a fee = 수수료를 면제하다', explanation: 'fee(수수료), charge(요금), requirement(요건)를 면제하다는 토익 필수 동사 waive입니다.', translation: '호텔 측에서 호의로 취소 수수료를 면제해 드릴 것입니다.' },
-      { id: 'urg_30', num: 30, type: 'inline', category: 'urgent35', tag: '1초어휘 #30', sentence: 'The equipment is still ___ warranty.', options: ['under', 'below', 'along'], answer: 0, keyPoint: 'under warranty = 보증 기간 중인', explanation: '보증 기간 적용을 받고 있는 상태는 전치사 under를 써서 "under warranty"로 표현합니다.', translation: '그 장비는 아직 보증 기간 중입니다.' },
-      { id: 'urg_31', num: 31, type: 'inline', category: 'urgent35', tag: '1초어휘 #31', sentence: 'The offer is subject ___ change.', options: ['for', 'to', 'with'], answer: 1, keyPoint: 'be subject to change = 변경될 수 있다', explanation: 'be subject to는 "~의 대상이 되다, ~될 수 있다"라는 고정 표현으로 전치사 to가 따라옵니다.', translation: '이 제안은 변경될 수 있습니다.' },
-      { id: 'urg_32', num: 32, type: 'inline', category: 'urgent35', tag: '1초어휘 #32', sentence: 'Please ___ us of any changes.', options: ['announce', 'mention', 'notify'], answer: 2, keyPoint: 'notify A(사람) of B(내용) = A에게 B를 알리다', explanation: '빈칸 뒤에 사람 목적어(us) + of + 내용 구조가 왔으므로 notify가 정답입니다.', translation: '변경 사항이 있으면 저희에게 알려 주십시오.' },
-      { id: 'urg_33', num: 33, type: 'inline', category: 'urgent35', tag: '1초어휘 #33', sentence: 'The board voted to ___ the appointment of a new director until next month.', options: ['refer', 'confer', 'defer'], answer: 2, keyPoint: 'defer = 연기하다, 미루다 (= postpone)', explanation: '문장 끝 "until next month"가 단서입니다. defer(연기하다)를 refer(언급하다), confer(협의하다)와 구별하세요.', translation: '이사회는 새 이사 임명을 다음 달까지 연기하기로 의결했습니다.' },
-      { id: 'urg_34', num: 34, type: 'inline', category: 'urgent35', tag: '1초어휘 #34', sentence: 'The new pricing structure is designed to ___ the impact of rising production costs.', options: ['mediate', 'mandate', 'mitigate'], answer: 2, keyPoint: 'mitigate the impact / risk = 영향·위험을 완화하다', explanation: '부정적인 영향(impact)을 완화하다는 고득점 빈출 동사 mitigate입니다.', translation: '새 가격 구조는 생산 비용 상승의 영향을 완화하도록 설계되었습니다.' },
-      { id: 'urg_35', num: 35, type: 'inline', category: 'urgent35', tag: '1초어휘 #35', sentence: 'The new software interface is remarkably ___, requiring almost no training for new hires.', options: ['intuitive', 'instinctive'], answer: 0, keyPoint: 'intuitive interface = 직관적인 인터페이스', explanation: '교육이 거의 필요 없을 정도로 쓰기 쉽다는 문맥이므로 "직관적인(intuitive)"이 정답입니다.', translation: '새 소프트웨어 인터페이스는 놀라울 정도로 직관적이어서 신입 사원 교육이 거의 필요 없습니다.' },
-
-      // -----------------------------------------------------------------------
-      // SET B: ⚡ 혼동어휘 1초컷! 연어 35제 (inline + extra study notes)
-      // -----------------------------------------------------------------------
-      { id: 'col35_1', num: 1, type: 'inline', category: 'colloc35', tag: '혼동연어 #1', sentence: '___ payment', options: ['advance', 'advanced'], answer: 0, keyPoint: 'advance payment = 선불, 사전 지급', explanation: '시간상 "사전의, 미리 하는"은 advance를 씁니다. advanced는 "고급의, 진보된" 뜻입니다.', notes: ['advanced skill / technology / course'], translation: '선불 / 사전 결제' },
-      { id: 'col35_2', num: 2, type: 'inline', category: 'colloc35', tag: '혼동연어 #2', sentence: '___ a revision', options: ['adjust', 'make'], answer: 1, keyPoint: 'make a revision = 수정하다', explanation: 'revision(수정)과 결합하는 짝꿍 동사는 make입니다. adjust는 수치·설정 등을 조정할 때 씁니다.', translation: '수정하다' },
-      { id: 'col35_3', num: 3, type: 'inline', category: 'colloc35', tag: '혼동연어 #3', sentence: '___ income', options: ['steady', 'highest'], answer: 0, keyPoint: 'steady income = 안정적인/꾸준한 수입', explanation: '수입(income)이 꾸준하고 안정적일 때 steady(또는 stable)를 씁니다.', notes: ['steady / stable'], translation: '안정적인 수입' },
-      { id: 'col35_4', num: 4, type: 'inline', category: 'colloc35', tag: '혼동연어 #4', sentence: '___ a check', options: ['cash', 'operate'], answer: 0, keyPoint: 'cash a check = 수표를 현금화하다', explanation: '수표(check)를 현금으로 바꿀 때 동사 cash를 씁니다.', notes: ['do a check / run a check (점검하다)', 'prepare a check (수표를 준비하다)'], translation: '수표를 현금화하다' },
-      { id: 'col35_5', num: 5, type: 'inline', category: 'colloc35', tag: '혼동연어 #5', sentence: '___ a proposal', options: ['draw on', 'draw up'], answer: 1, keyPoint: 'draw up a proposal = 제안서를 작성하다', explanation: 'draw up은 계약서·제안서·계획 등을 "작성하다"라는 뜻입니다. draw on은 "~을 활용하다"입니다.', notes: ['draw on experience (경험을 활용하다)'], translation: '제안서를 작성하다' },
-      { id: 'col35_6', num: 6, type: 'inline', category: 'colloc35', tag: '혼동연어 #6', sentence: 'be ___ known as', options: ['easily', 'widely'], answer: 1, keyPoint: 'be widely known as = ~로 널리 알려지다', explanation: 'known과 결합해 "널리 알려진"을 만드는 부사는 widely입니다.', translation: '~로 널리 알려지다' },
-      { id: 'col35_7', num: 7, type: 'inline', category: 'colloc35', tag: '혼동연어 #7', sentence: '___ a rule', options: ['conform', 'enforce'], answer: 1, keyPoint: 'enforce a rule = 규정을 시행/집행하다', explanation: '타동사 enforce는 바로 목적어(a rule)를 받습니다. conform은 자동사라 전치사 to가 필요합니다.', notes: ['conform to / comply with / abide by (~을 준수하다)'], translation: '규정을 집행하다' },
-      { id: 'col35_8', num: 8, type: 'inline', category: 'colloc35', tag: '혼동연어 #8', sentence: '___ contracts', options: ['lucrative', 'profited'], answer: 0, keyPoint: 'lucrative contracts = 수익성 높은 계약', explanation: 'lucrative(= profitable)는 수익성이 좋은이라는 형용사입니다. profit은 주로 자동사(profit from)로 쓰입니다.', notes: ['lucrative = profitable', 'profited from'], translation: '수익성이 높은 계약' },
-      { id: 'col35_9', num: 9, type: 'inline', category: 'colloc35', tag: '혼동연어 #9', sentence: '___ future', options: ['rising', 'prosperous'], answer: 1, keyPoint: 'prosperous future = 번창하는/유망한 미래', explanation: '미래(future)를 수식하며 "번영하는, 유망한"을 뜻하는 형용사는 prosperous입니다.', notes: ['bright future / promising future', 'flourishing future / thriving future'], translation: '번창하는 미래' },
-      { id: 'col35_10', num: 10, type: 'inline', category: 'colloc35', tag: '혼동연어 #10', sentence: '___ a statement', options: ['release', 'launch'], answer: 0, keyPoint: 'release a statement = 성명을 발표하다', explanation: '성명서(statement), 보고서(report) 등을 "발표/공개하다"는 동사 release가 정답입니다.', translation: '성명을 발표하다' },
-      { id: 'col35_11', num: 11, type: 'inline', category: 'colloc35', tag: '혼동연어 #11', sentence: '___ pollutants', options: ['release', 'decline'], answer: 0, keyPoint: 'release pollutants = 오염 물질을 배출하다', explanation: '오염 물질을 "배출하다"는 타동사 release입니다. decline은 감소하다(자동사)/거절하다 뜻입니다.', notes: ['reduce pollutants (오염 물질을 줄이다)'], translation: '오염 물질을 배출하다' },
-      { id: 'col35_12', num: 12, type: 'inline', category: 'colloc35', tag: '혼동연어 #12', sentence: 'have an advantage ___', options: ['in', 'over'], answer: 1, keyPoint: 'have an advantage over(경쟁 대상) / in(분야·상황)', explanation: '경쟁 대상보다 우위에 있을 때는 over, 특정 분야/상황에서 강점이 있을 때는 in을 씁니다. (시험에서는 비교 대상 앞 over가 특히 빈출!)', notes: ['take advantage of (~을 이용하다)', 'have an advantage in + 분야, 상황', 'have an advantage over + 경쟁 대상'], translation: '~보다 우위에 있다 / ~에서 강점이 있다' },
-      { id: 'col35_13', num: 13, type: 'inline', category: 'colloc35', tag: '혼동연어 #13', sentence: '___ the morale', options: ['rise', 'boost'], answer: 1, keyPoint: 'boost the morale = 사기를 진작하다', explanation: '목적어(the morale)가 있으므로 타동사 boost가 정답입니다. rise는 목적어를 못 받는 자동사입니다.', notes: ['rise는 자동사'], translation: '사기를 북돋우다' },
-      { id: 'col35_14', num: 14, type: 'inline', category: 'colloc35', tag: '혼동연어 #14', sentence: 'a building ___', options: ['permit', 'permission'], answer: 0, keyPoint: 'a building permit = 건축 허가증 (가산명사)', explanation: '앞에 부정관사 a가 있으므로 가산명사인 permit(허가증)이 정답입니다.', notes: ['a parking permit (주차 허가증)', 'permission은 주로 불가산명사'], translation: '건축 허가증' },
-      { id: 'col35_15', num: 15, type: 'inline', category: 'colloc35', tag: '혼동연어 #15', sentence: 'He was ___ in favor of adding bicycle lanes.', options: ['overwhelmingly', 'overwhelming'], answer: 0, keyPoint: 'be overwhelmingly in favor of = 압도적으로 찬성하다', explanation: '전치사구 "in favor of(~에 찬성하여)"를 수식하는 부사 자리이므로 overwhelmingly가 정답입니다.', notes: ['overwhelming 단독 사용 선호 / overwhelming in size, amount...'], translation: '그는 자전거 도로 추가에 압도적으로 찬성했다.' },
-      { id: 'col35_16', num: 16, type: 'inline', category: 'colloc35', tag: '혼동연어 #16', sentence: '___ the end of the month', options: ['within', 'before'], answer: 1, keyPoint: 'before the end of the month = 월말 전에', explanation: 'within 뒤에는 "기간(within two weeks)"이 와야 합니다. "the end of the month"는 시점이므로 before가 정답입니다.', notes: ['시점 앞 가능 전치사: by / until / through / toward / at'], translation: '이달 말 전에' },
-      { id: 'col35_17', num: 17, type: 'inline', category: 'colloc35', tag: '혼동연어 #17', sentence: '___ is available to use.', options: ['Little', 'Few'], answer: 0, keyPoint: 'Little + 단수동사(is) / Few + 복수동사(are)', explanation: '뒤에 단수동사 is가 왔으므로 불가산 단수 취급하는 Little이 정답입니다.', notes: ['few는 복수취급'], translation: '사용 가능한 것이 거의 없다.' },
-      { id: 'col35_18', num: 18, type: 'inline', category: 'colloc35', tag: '혼동연어 #18', sentence: '~ had risen by 10% from the ___ year.', options: ['preceding', 'preceded'], answer: 0, keyPoint: 'the preceding year = 전년도 (= previous year)', explanation: '"이전의, 앞선"이라는 뜻의 형용사로 쓰이는 현재분사 preceding이 정답입니다.', notes: ['the preceding year = last year = previous year'], translation: '전년도보다 10% 상승했었다.' },
-      { id: 'col35_19', num: 19, type: 'inline', category: 'colloc35', tag: '혼동연어 #19', sentence: '~ may charge more ___ additional work be required ~', options: ['if', 'should'], answer: 1, keyPoint: 'should + 주어 + 동사원형 (if 생략 도치)', explanation: '뒤에 동사원형 be가 온 것이 결정적 단서! 가정법 미래 도치 구문 "should + S + V원형"입니다.', notes: ['should 주어 동사원형'], translation: '만약 추가 작업이 필요하다면 더 청구할 수 있다.' },
-      { id: 'col35_20', num: 20, type: 'inline', category: 'colloc35', tag: '혼동연어 #20', sentence: 'Mr. Kim is ___ to attend ~', options: ['unable', 'impossible'], answer: 0, keyPoint: '사람 주어 + be unable to V', explanation: '사람 주어(Mr. Kim) 뒤에는 unable을 씁니다. impossible은 사람 주어를 쓰지 않고 가주어 It 구문으로 씁니다.', notes: ['It is impossible to + V ~'], translation: '김 씨는 참석할 수 없다.' },
-      { id: 'col35_21', num: 21, type: 'inline', category: 'colloc35', tag: '혼동연어 #21', sentence: '___ Jackson Tour, you can discover ~', options: ['On', 'In', 'To'], answer: 0, keyPoint: 'On + Tour = 투어에서, 투어 중에', explanation: '여행/투어(tour)와 결합하는 짝꿍 전치사는 On입니다 (on a tour, on Jackson Tour).', translation: '잭슨 투어에서 여러분은 ~을 발견할 수 있습니다.' },
-      { id: 'col35_22', num: 22, type: 'inline', category: 'colloc35', tag: '혼동연어 #22', sentence: 'It will be postponed by ___ two weeks.', options: ['several', 'another'], answer: 1, keyPoint: 'another + 숫자 + 복수기간 = 또 ~기간 동안', explanation: 'another는 뒤에 "숫자 + 기간(two weeks)"을 하나의 덩어리로 받을 수 있습니다. several은 바로 뒤에 숫자를 못 씁니다.', notes: ['several of 숫자 가능 / several + 바로 뒤에 숫자 X', 'another + 기간 / every + 기간'], translation: '그것은 2주 더 연기될 것이다.' },
-      { id: 'col35_23', num: 23, type: 'inline', category: 'colloc35', tag: '혼동연어 #23', sentence: '___ attending the workshop should contact Mr. Kim.', options: ['Everyone', 'Whoever'], answer: 0, keyPoint: 'Everyone (who is) attending ~', explanation: '뒤에 분사(attending)가 바로 이어지므로 대명사 Everyone이 정답입니다. Whoever 뒤에는 동사가 와야 합니다.', notes: ['everyone (who is) / anyone (who is)'], translation: '워크숍에 참석하는 모든 사람은 김 씨에게 연락해야 합니다.' },
-      { id: 'col35_24', num: 24, type: 'inline', category: 'colloc35', tag: '혼동연어 #24', sentence: 'Overnight travel by trains is never ___.', options: ['tiring', 'tired'], answer: 0, keyPoint: '사물 주어(travel) + 감정분사 -ing(tiring)', explanation: '주어가 사물(Overnight travel)이므로 피곤함을 유발하는 능동 의미의 tiring이 정답입니다.', notes: ['감정분사는 사람이 p.p / 사물이 -ing'], translation: '기차로 하는 야간 여행은 결코 피곤하지 않다.' },
-      { id: 'col35_25', num: 25, type: 'inline', category: 'colloc35', tag: '혼동연어 #25', sentence: 'Mr. Lee ___ his staff that ~', options: ['ensured', 'assured'], answer: 1, keyPoint: 'assure + 사람 + that절 (~에게 …을 확신시키다)', explanation: '빈칸 뒤에 사람 목적어(his staff) + that절이 왔으므로 assure가 정답입니다. ensure는 바로 뒤에 that절이 옵니다.', notes: ['ensure은 바로 뒤에 that절'], translation: '이 씨는 직원들에게 ~라고 확신시켰다.' },
-      { id: 'col35_26', num: 26, type: 'inline', category: 'colloc35', tag: '혼동연어 #26', sentence: 'the ___ report', options: ['expensive', 'expense'], answer: 1, keyPoint: 'the expense report = 경비 보고서 (복합명사)', explanation: '"경비 보고서"를 뜻하는 토익 최빈출 복합명사 expense report입니다.', translation: '경비 보고서' },
-      { id: 'col35_27', num: 27, type: 'inline', category: 'colloc35', tag: '혼동연어 #27', sentence: 'a ___ attended seminar', options: ['well', 'much', 'very'], answer: 0, keyPoint: 'a well attended seminar = 참석자가 많은 세미나', explanation: '과거분사 attended와 결합해 "많은 사람이 참석한"을 만드는 짝꿍 부사는 well입니다.', notes: ['well received / well educated', 'much needed / much more'], translation: '참석자가 많은 세미나' },
-      { id: 'col35_28', num: 28, type: 'inline', category: 'colloc35', tag: '혼동연어 #28', sentence: '___ the last minute', options: ['at', 'for'], answer: 0, keyPoint: 'at the last minute = 마지막 순간에, 막판에', explanation: '관용적 시간 표현 "at the last minute(막판에)"는 전치사 at과 짝을 이룹니다.', notes: ['on short notice (촉박한 통보로, 갑자기)'], translation: '마지막 순간에' },
-      { id: 'col35_29', num: 29, type: 'inline', category: 'colloc35', tag: '혼동연어 #29', sentence: 'The wedding ceremony is just ___ the corner.', options: ['at', 'around'], answer: 1, keyPoint: 'be just around the corner = 코앞에 다가오다', explanation: '행사나 시기가 임박했을 때는 around the corner를 씁니다. 물리적 장소 모퉁이는 at the corner입니다.', notes: ['The bakery (장소) is at the corner.'], translation: '결혼식이 바로 코앞으로 다가왔다.' },
-      { id: 'col35_30', num: 30, type: 'inline', category: 'colloc35', tag: '혼동연어 #30', sentence: 'We will ___ no effort to achieve our goals.', options: ['spend', 'spare', 'make'], answer: 1, keyPoint: 'spare no effort to V = ~하기 위해 노력을 아끼지 않다', explanation: 'no effort와 결합해 "노력을 아끼지 않다"를 만드는 동사는 spare입니다.', notes: ['make an effort / make every effort to + V'], translation: '우리는 목표를 달성하기 위해 노력을 아끼지 않을 것입니다.' },
-      { id: 'col35_31', num: 31, type: 'inline', category: 'colloc35', tag: '혼동연어 #31', sentence: 'I bought this computer ___ a discount.', options: ['on', 'at'], answer: 1, keyPoint: 'at a discount = 할인된 가격으로', explanation: '가격·할인율 앞에는 전치사 at을 써서 "at a discount"로 표현합니다.', notes: ['a discount on electronics (전자제품 할인)'], translation: '나는 이 컴퓨터를 할인된 가격에 샀다.' },
-      { id: 'col35_32', num: 32, type: 'inline', category: 'colloc35', tag: '혼동연어 #32', sentence: 'Customers may exchange defective items for products of equal ___.', options: ['qualification', 'discount', 'value'], answer: 2, keyPoint: 'of equal value = 동일한 가치(가격)의', explanation: '교환 규정 지문에서 "동일한 가치의 제품"은 products of equal value로 표현합니다.', notes: ['equal value = equivalent value = the same price'], translation: '고객은 불량품을 동일한 가치의 제품으로 교환할 수 있습니다.' },
-      { id: 'col35_33', num: 33, type: 'inline', category: 'colloc35', tag: '혼동연어 #33', sentence: 'The company installed new security software to protect ___ cyberattacks.', options: ['for', 'against'], answer: 1, keyPoint: 'protect against ~ = ~로부터 보호하다/방어하다', explanation: '위협·공격으로부터 보호하다/방어하다는 전치사 against(또는 from)와 결합합니다.', translation: '회사는 사이버 공격으로부터 보호하기 위해 새 보안 소프트웨어를 설치했다.' },
-      { id: 'col35_34', num: 34, type: 'inline', category: 'colloc35', tag: '혼동연어 #34', sentence: 'The company is ___ to expand its operations into overseas markets.', options: ['poised', 'accustomed', 'decided'], answer: 0, keyPoint: 'be poised to V = ~할 준비가 되어 있다', explanation: '뒤에 to부정사(to expand)가 왔으므로 "be poised to V"가 정답입니다. accustomed to 뒤에는 명사/-ing가 옵니다.', notes: ['be accustomed to + N(명사) / ~ing (동명사 + 명사목적어)'], translation: '그 회사는 해외 시장으로 사업을 확장할 준비가 되어 있다.' },
-      { id: 'col35_35', num: 35, type: 'inline', category: 'colloc35', tag: '혼동연어 #35', sentence: 'The store offers ___ used office furniture at reduced prices.', options: ['helpfully', 'modestly', 'gently'], answer: 2, keyPoint: 'gently used = 상태가 좋은 중고의, 조심스럽게 사용된', explanation: '중고 가구·의류 등을 설명할 때 "상태 좋은 중고의"는 gently used가 1초 정답입니다.', notes: ['heavily used / commonly used', 'modestly priced / modestly successful', 'modestly dressed / modestly furnished'], translation: '그 매장은 상태가 좋은 중고 사무용 가구를 할인된 가격에 제공합니다.' },
-
-      // -----------------------------------------------------------------------
-      // SET C: ⏱️ 스피드 PART 5 단서찾기 15제 (inline)
-      // -----------------------------------------------------------------------
-      { id: 'spd_1', num: 1, type: 'inline', category: 'speed15', tag: '단서찾기 #1', sentence: 'a building ___', options: ['permit', 'permission', 'permits'], answer: 0, keyPoint: '관사 a + 가산 단수명사(permit)', explanation: '앞에 부정관사 a가 있으므로 단수 가산명사 permit(허가증)이 1초 정답입니다. permission은 불가산, permits는 복수입니다.', translation: '건축 허가증' },
-      { id: 'spd_2', num: 2, type: 'inline', category: 'speed15', tag: '단서찾기 #2', sentence: 'a sharp increase ___ fees', options: ['by', 'for', 'in'], answer: 2, keyPoint: 'increase in + 대상 (~의 증가)', explanation: '증가/감소(increase/decrease)의 대상을 나타낼 때는 전치사 in을 씁니다. (수치/폭 앞에는 by)', translation: '수수료의 급격한 인상' },
-      { id: 'spd_3', num: 3, type: 'inline', category: 'speed15', tag: '단서찾기 #3', sentence: '___ the decision', options: ['inform', 'exceed'], answer: 0, keyPoint: 'inform the decision = 결정에 영향을 미치다/참고가 되다', explanation: '고득점 의미! inform은 "알리다" 외에 사물 목적어(decision)와 함께 "~에 영향을 미치다/근거를 제공하다"로 출제됩니다.', translation: '결정에 영향을 미치다(근거를 제공하다)' },
-      { id: 'spd_4', num: 4, type: 'inline', category: 'speed15', tag: '단서찾기 #4', sentence: 'in ___ region', options: ['every', 'entire'], answer: 0, keyPoint: 'every + 단수명사 (관사 없이 바로 연결)', explanation: '앞에 관사(the)가 없으므로 한정사 every가 정답입니다. entire는 "in the entire region"처럼 관사가 필요합니다.', translation: '모든 지역에서' },
-      { id: 'spd_5', num: 5, type: 'inline', category: 'speed15', tag: '단서찾기 #5', sentence: '___ the registration process', options: ['simplify', 'obtain'], answer: 0, keyPoint: 'simplify the process = 절차를 간소화하다', explanation: '절차(process)를 "간소화하다"는 simplify가 문맥상 정확합니다. obtain은 "획득하다"입니다.', translation: '등록 절차를 간소화하다' },
-      { id: 'spd_6', num: 6, type: 'inline', category: 'speed15', tag: '단서찾기 #6', sentence: 'After ___ requests from customers ~', options: ['repeated', 'repeatedly'], answer: 0, keyPoint: '형용사(repeated) + 명사(requests)', explanation: '명사 requests를 앞에서 수식하는 형용사 자리이므로 repeated(거듭된, 반복된)가 정답입니다.', translation: '고객들의 거듭된 요청 이후에 ~' },
-      { id: 'spd_7', num: 7, type: 'inline', category: 'speed15', tag: '단서찾기 #7', sentence: '___ that S + V', options: ['revise', 'reveal', 'intend'], answer: 1, keyPoint: 'reveal that S + V (~라는 사실을 밝히다)', explanation: 'that절을 목적어로 취할 수 있는 동사는 reveal입니다. intend는 주로 to부정사(intend to V)를 취합니다.', translation: '~라는 것을 밝히다/드러내다' },
-      { id: 'spd_8', num: 8, type: 'inline', category: 'speed15', tag: '단서찾기 #8', sentence: 'those ___ schedules conform to ~', options: ['who', 'whose'], answer: 1, keyPoint: '소유격 관계대명사 whose + 명사(schedules)', explanation: '빈칸 뒤에 관사 없는 명사(schedules) + 동사(conform)가 이어지므로 소유격 관계대명사 whose가 1초 정답입니다.', translation: '일정이 ~에 부합하는 사람들' },
-      { id: 'spd_9', num: 9, type: 'inline', category: 'speed15', tag: '단서찾기 #9', sentence: 'PW Textiles is the oldest ___ operating factory in the region.', options: ['continuous', 'continuously'], answer: 1, keyPoint: '부사(continuously) + 분사/형용사(operating)', explanation: '분사 형용사 operating을 수식하는 자리이므로 부사 continuously(지속적으로)가 정답입니다.', translation: 'PW 텍스타일은 이 지역에서 가장 오래 지속적으로 가동 중인 공장이다.' },
-      { id: 'spd_10', num: 10, type: 'inline', category: 'speed15', tag: '단서찾기 #10', sentence: 'for consumer ___', options: ['use', 'used'], answer: 0, keyPoint: 'for consumer use = 소비자용으로 (복합명사)', explanation: '전치사 for의 목적어가 되는 명사 자리입니다. consumer use(소비자 사용/용도)가 정답입니다.', translation: '소비자용으로' },
-      { id: 'spd_11', num: 11, type: 'inline', category: 'speed15', tag: '단서찾기 #11', sentence: 'The event is scheduled ___ November 15.', options: ['in', 'for', 'at'], answer: 1, keyPoint: 'be scheduled for + 날짜/시간', explanation: 'schedule은 날짜·시간을 예정할 때 전치사 for와 단골로 결합합니다.', translation: '그 행사는 11월 15일로 예정되어 있습니다.' },
-      { id: 'spd_12', num: 12, type: 'inline', category: 'speed15', tag: '단서찾기 #12', sentence: "the company's ___ annual production costs", options: ['total', 'totally'], answer: 0, keyPoint: 'total annual production costs = 총 연간 생산 비용', explanation: '명사구(annual production costs) 전체를 수식하는 형용사 total이 정답입니다.', translation: '회사의 총 연간 생산 비용' },
-      { id: 'spd_13', num: 13, type: 'inline', category: 'speed15', tag: '단서찾기 #13', sentence: 'an ___ operating hours', options: ['extensive', 'extended'], answer: 1, keyPoint: 'extended operating hours = 연장된 영업시간', explanation: '영업시간(operating hours)이 "연장된"은 extended입니다. extensive는 "광범위한" 뜻입니다.', translation: '연장된 영업시간' },
-      { id: 'spd_14', num: 14, type: 'inline', category: 'speed15', tag: '단서찾기 #14', sentence: 'The parking ___ must be signed.', options: ['fee', 'space', 'permit'], answer: 2, keyPoint: 'parking permit + must be signed (서명 대상)', explanation: '문장 끝 "must be signed(서명되어야 한다)"가 핵심 단서! 서명할 수 있는 서류는 permit(허가증)입니다.', translation: '주차 허가증은 반드시 서명되어야 합니다.' },
-      { id: 'spd_15', num: 15, type: 'inline', category: 'speed15', tag: '단서찾기 #15', sentence: 'at the holiday ___', options: ['package', 'reception', 'schedule'], answer: 1, keyPoint: 'at the holiday reception = 연말/휴일 리셉션(연회)에서', explanation: '장소·행사를 나타내는 전치사 at과 어울리는 행사 명사 reception(환영회/연회)이 정답입니다.', translation: '연말 리셉션에서' },
-
-      // -----------------------------------------------------------------------
-      // SET E: 💎 고퀄 1초 연어 + 혼동어휘 특집전 30제 (4-choice Part 5)
-      // -----------------------------------------------------------------------
-      { id: 'hq30_1', num: 1, category: 'hq30', tag: '고퀄특집 #1', sentence: "The newly appointed director is expected to ___ significant changes to the company's marketing strategy.", options: ['implement', 'supplement', 'complement', 'compliment'], answer: 0, keyPoint: 'implement changes = 변화를 시행/실행하다', explanation: 'implement changes(변화를 시행/실행하다)는 토익 최빈출 연어! supplement(보충하다), complement(보완하다), compliment(칭찬하다)는 형태 혼동 오답입니다.', translation: '새로 임명된 이사는 회사의 마케팅 전략에 중대한 변화를 시행할 것으로 예상된다.' },
-      { id: 'hq30_2', num: 2, category: 'hq30', tag: '고퀄특집 #2', sentence: 'Please ensure that all supporting documents are ___ to your reimbursement form before submission.', options: ['attached', 'attended', 'attracted', 'attained'], answer: 0, keyPoint: 'be attached to = ~에 첨부되다', explanation: 'be attached to(~에 첨부되다) 고정 표현! attend(참석하다), attract(끌어들이다), attain(달성하다)은 철자 유사 혼동 어휘입니다.', translation: '제출 전에 모든 증빙 서류가 환급 신청서에 첨부되어 있는지 확인해 주세요.' },
-      { id: 'hq30_3', num: 3, category: 'hq30', tag: '고퀄특집 #3', sentence: 'The seminar was ___ well attended, with more than three hundred industry professionals present.', options: ['exceptionally', 'exception', 'exceptional', 'excepted'], answer: 0, keyPoint: 'exceptionally well attended = 이례적으로 성황을 이룬', explanation: '뒤에 오는 부사(well) 및 분사(attended)를 수식하는 부사 자리 → exceptionally well attended(이례적으로 많은 사람이 참석한). exception(명), exceptional(형), excepted(분사/동사).', translation: '그 세미나는 300명 이상의 업계 전문가들이 참석하며 이례적으로 성황을 이루었다.' },
-      { id: 'hq30_4', num: 4, category: 'hq30', tag: '고퀄특집 #4', sentence: 'To prevent unauthorized access, employees should ___ their passwords at least once every ninety days.', options: ['update', 'renew', 'repair', 'restore'], answer: 0, keyPoint: 'update passwords = 비밀번호를 업데이트(변경)하다', explanation: 'update passwords(비밀번호를 갱신/변경하다)가 자연스러운 IT 비즈니스 연어입니다. renew는 구독·계약·면허(subscription/contract/license) 갱신에 주로 사용합니다.', translation: '무단 접근을 방지하기 위해 직원들은 최소 90일에 한 번씩 비밀번호를 업데이트(변경)해야 한다.' },
-      { id: 'hq30_5', num: 5, category: 'hq30', tag: '고퀄특집 #5', sentence: 'Customers who purchase the extended warranty are ___ for free repairs for up to three years.', options: ['eligible', 'capable', 'available', 'applicable'], answer: 0, keyPoint: 'be eligible for + 명사 = ~할 자격이 있다', explanation: 'be eligible for + 명사(~할 자격이 있다)는 1초 컷 필수 연어! capable of, applicable to, available for(이용 가능한)와 구분하세요.', translation: '연장 보증을 구매한 고객은 최대 3년간 무료 수리를 받을 자격이 있다.' },
-      { id: 'hq30_6', num: 6, category: 'hq30', tag: '고퀄특집 #6', sentence: 'The company has seen a ___ increase in online sales since launching its redesigned mobile app.', options: ['considerate', 'considerable', 'considering', 'considered'], answer: 1, keyPoint: 'a considerable increase = 상당한 증가', explanation: 'a considerable increase(상당한 증가) 빈출 연어! considerate(사려 깊은)와의 혼동 어휘 함정에 주의하세요.', translation: '그 회사는 개편된 모바일 앱을 출시한 이후 온라인 매출에서 상당한 증가를 보였다.' },
-      { id: 'hq30_7', num: 7, category: 'hq30', tag: '고퀄특집 #7', sentence: 'The board of directors will ___ a thorough investigation into the alleged accounting irregularities.', options: ['conduct', 'direct', 'operate', 'perform'], answer: 0, keyPoint: 'conduct an investigation = 조사를 실시하다', explanation: 'conduct an investigation / survey / research(조사·설문·연구를 실시하다) 핵심 연어입니다. perform은 의무/공연/수술(duty/task/operation), operate는 기계·사업 운영에 씁니다.', translation: '이사회는 제기된 회계 부정 의혹에 대해 철저한 조사를 실시할 것이다.' },
-      { id: 'hq30_8', num: 8, category: 'hq30', tag: '고퀄특집 #8', sentence: 'The hotel offers ___ breakfast and Wi-Fi access to all guests staying in executive suites.', options: ['complimentary', 'complementary', 'supplementary', 'elementary'], answer: 0, keyPoint: 'complimentary breakfast = 무료 조식', explanation: 'complimentary(무료의, 칭찬하는) vs complementary(상호 보완적인) 토익 대표 철자 혼동 어휘! complimentary breakfast(무료 조식) 1초 암기하세요.', translation: '그 호텔은 이그제큐티브 스위트 투숙객 모두에게 무료 조식과 와이파이 이용을 제공한다.' },
-      { id: 'hq30_9', num: 9, category: 'hq30', tag: '고퀄특집 #9', sentence: 'Due to unexpected weather conditions, the outdoor music festival has been ___ until next Saturday.', options: ['postponed', 'canceled', 'prolonged', 'extended'], answer: 0, keyPoint: 'postpone ~ until + 시점 = ~을 (시점)으로 연기하다', explanation: '뒤에 until next Saturday(다음 주 토요일까지/로)가 있으므로 postpone(~을 연기하다)가 정답! cancel(취소)은 추후 일정(until ~)과 어울리지 않고, extend/prolong은 기간·마감 연장입니다.', translation: '예기치 못한 기상 조건으로 인해 야외 음악 축제가 다음 주 토요일로 연기되었다.' },
-      { id: 'hq30_10', num: 10, category: 'hq30', tag: '고퀄특집 #10', sentence: 'All employees must ___ with the revised safety procedures when operating heavy machinery.', options: ['comply', 'obey', 'follow', 'observe'], answer: 0, keyPoint: 'comply with = ~을 준수하다 (= abide by / conform to)', explanation: '빈칸 뒤 전치사 with가 결정적 단서! comply with(준수하다) = abide by = conform to. obey, follow, observe는 모두 타동사라 with 없이 바로 목적어를 취합니다.', translation: '모든 직원은 중장비를 작동할 때 개정된 안전 절차를 준수해야 한다.' },
-      { id: 'hq30_11', num: 11, category: 'hq30', tag: '고퀄특집 #11', sentence: 'To help customers make an ___ decision, we provide detailed product specifications online.', options: ['informative', 'inform', 'informed', 'information'], answer: 2, keyPoint: 'make an informed decision = 정보에 근거한 결정을 내리다', explanation: 'make an informed decision(정보에 근거한/현명한 결정을 내리다) 필수 고득점 연어! informative(유익한 정보를 주는)는 글/강연/자료 등에 쓰입니다.', translation: '고객들이 정보에 입각한(신중한) 결정을 내릴 수 있도록 온라인에 상세한 제품 사양을 제공합니다.' },
-      { id: 'hq30_12', num: 12, category: 'hq30', tag: '고퀄특집 #12', sentence: 'The primary ___ of this marketing campaign is to increase brand awareness among teenagers.', options: ['objective', 'objection', 'objectivity', 'object'], answer: 0, keyPoint: 'primary objective = 주요 목표 (= goal / aim)', explanation: 'primary objective(주요 목표) = goal/aim. objection(반대, 이의), objectivity(객관성), object(물체, 대상)와 혼동하지 않도록 주의하세요.', translation: '이 마케팅 캠페인의 주요 목표는 십 대들 사이에서 브랜드 인지도를 높이는 것이다.' },
-      { id: 'hq30_13', num: 13, category: 'hq30', tag: '고퀄특집 #13', sentence: 'The conference room has a seating ___ of 150 people and comes equipped with a projector.', options: ['volume', 'capacity', 'ability', 'dimension'], answer: 1, keyPoint: 'seating capacity = 좌석 수용 인원/능력', explanation: 'seating capacity(좌석 수용 인원/능력) 고정 연어! volume(부피/거래량), ability(개인의 능력), dimension(치수/크기)은 오답입니다.', translation: '그 회의실은 150명의 좌석 수용 능력을 갖추고 있으며 프로젝터가 구비되어 있다.' },
-      { id: 'hq30_14', num: 14, category: 'hq30', tag: '고퀄특집 #14', sentence: 'All construction work must be carried out ___ compliance with local safety regulations.', options: ['on', 'in', 'at', 'by'], answer: 1, keyPoint: 'in compliance with = ~을 준수하여', explanation: 'in compliance with(~을 준수하여) = in accordance with = in conformity with. 전치사 in 1초 선택!', translation: '모든 건설 작업은 지역 안전 규정을 준수하여 수행되어야 한다.' },
-      { id: 'hq30_15', num: 15, category: 'hq30', tag: '고퀄특집 #15', sentence: 'Passengers are advised to arrive at the departure gate at least 30 minutes ___ boarding.', options: ['prior to', 'ahead', 'previous', 'early'], answer: 0, keyPoint: 'prior to + 명사/동명사 = ~이전에', explanation: '뒤에 명사/동명사(boarding)가 오므로 전치사구 prior to(~이전에)가 정답! ahead는 ahead of, previous는 previous to 형태여야 명사를 받을 수 있습니다.', translation: '승객들은 탑승 최소 30분 전까지 출발 게이트에 도착할 것을 권장받습니다.' },
-      { id: 'hq30_16', num: 16, category: 'hq30', tag: '고퀄특집 #16', sentence: '___ any unforeseen delays, the renovation of the lobby will be completed by Friday.', options: ['Except', 'Barring', 'Without', 'Instead of'], answer: 1, keyPoint: 'Barring any unforeseen delays = 예기치 못한 지연이 없다면', explanation: 'Barring + 명사(~이 없다면, ~을 제외하면)는 토익 900+ 고득점 필수 전치사! 특히 Barring any unforeseen delays는 통째로 암기하세요. Except는 보통 문두에 단독으로 쓰지 않습니다.', translation: '예기치 못한 지연이 없다면 로비 개보수 공사는 금요일까지 완료될 것이다.' },
-      { id: 'hq30_17', num: 17, category: 'hq30', tag: '고퀄특집 #17', sentence: '___ a minor printing error on the first page, the annual report is ready for distribution.', options: ['Apart from', 'According to', 'Prior to', 'In regard to'], answer: 0, keyPoint: 'Apart from = ~을 제외하고는 (= except for)', explanation: "문맥상 '~을 제외하고는(except for)' 의미의 Apart from이 정답! According to(~에 따르면), Prior to(~이전에), In regard to(~에 관하여)는 문맥상 오답입니다.", translation: '첫 페이지의 사소한 인쇄 오류를 제외하면, 연례 보고서는 배포할 준비가 되어 있다.' },
-      { id: 'hq30_18', num: 18, category: 'hq30', tag: '고퀄특집 #18', sentence: "Management has promised to take the union's demands ___ consideration during the next meeting.", options: ['over', 'under', 'into', 'out'], answer: 2, keyPoint: 'take A into consideration = A를 고려하다', explanation: 'take A into consideration / account(A를 고려하다) 핵심 수거! under consideration은 be 동사 뒤(be under consideration: 검토 중이다)에 쓰입니다.', translation: '경영진은 다음 회의에서 노조의 요구 사항을 고려하겠다고 약속했다.' },
-      { id: 'hq30_19', num: 19, category: 'hq30', tag: '고퀄특집 #19', sentence: 'By the time the technician arrived, the server ___ completely and all unsaved data was lost.', options: ['crashed', 'has crashed', 'had crashed', 'crashes'], answer: 2, keyPoint: 'By the time + 과거동사, 주절 과거완료(had p.p.)', explanation: 'By the time + 주어 + 과거동사(arrived), 주절은 그보다 먼저 완료된 대과거(과거완료 had + p.p.)가 짝꿍입니다!', translation: '기술자가 도착했을 때쯤 서버는 이미 완전히 다운되었고 저장되지 않은 모든 데이터가 손실되었다.' },
-      { id: 'hq30_20', num: 20, category: 'hq30', tag: '고퀄특집 #20', sentence: 'By the end of next month, the construction crew ___ building the new pedestrian bridge.', options: ['finishes', 'finished', 'will have finished', 'has finished'], answer: 2, keyPoint: 'By + 미래 시점 → 미래완료(will have p.p.)', explanation: 'By + 미래 시점(the end of next month) → 미래 시점까지 동작이 완료됨을 나타내는 미래완료(will have + p.p.)가 정답입니다!', translation: '다음 달 말까지 건설 인부들은 새 보행자 다리 건설을 완료했을 것이다.' },
-      { id: 'hq30_21', num: 21, category: 'hq30', tag: '고퀄특집 #21', sentence: 'For the past decade, Ms. Gomez ___ as the chief financial officer for Sterling Enterprises.', options: ['works', 'worked', 'has been working', 'is working'], answer: 2, keyPoint: 'For the past + 기간 → 현재완료 / 현재완료진행', explanation: 'For the past + 기간(과거부터 현재까지 계속) → 현재완료(have/has p.p.) 또는 현재완료진행(has been -ing)이 정답입니다!', translation: '지난 10년 동안 Gomez 씨는 Sterling Enterprises의 최고재무책임자(CFO)로 일해 오고 있다.' },
-      { id: 'hq30_22', num: 22, category: 'hq30', tag: '고퀄특집 #22', sentence: 'The branch manager, along with three senior associates, ___ attending the regional seminar in Tokyo.', options: ['is', 'are', 'were', 'be'], answer: 0, keyPoint: 'A, along with B → 앞 주어 A에 수일치', explanation: 'A, along with B 구문에서 수일치는 앞 주어 A(The branch manager, 단수)에 맞춥니다! 따라서 단수 동사 is가 정답입니다.', translation: '지점장은 세 명의 선임 직원과 함께 도쿄에서 열리는 지역 세미나에 참석할 예정이다.' },
-      { id: 'hq30_23', num: 23, category: 'hq30', tag: '고퀄특집 #23', sentence: 'The revised employee handbook ___ prohibits any staff member from sharing confidential client data with third parties.', options: ['expressly', 'considerably', 'attentively', 'securely'], answer: 0, keyPoint: 'expressly prohibit = 명시적으로 금지하다', explanation: 'expressly prohibit / forbid / state(명시적으로 금지하다/명시하다)는 법률·사규 지문 고득점 연어! considerably(상당히), attentively(주의 깊게), securely(안전하게)는 오답입니다.', translation: '개정된 직원 안내서는 직원이 기밀 고객 데이터를 제3자와 공유하는 것을 명시적으로 금지한다.' },
-      { id: 'hq30_24', num: 24, category: 'hq30', tag: '고퀄특집 #24', sentence: "The starting salary for the regional director position will be ___ with the successful candidate's level of experience and professional qualifications.", options: ['commensurate', 'equivalent', 'proportional', 'compatible'], answer: 0, keyPoint: 'be commensurate with = ~에 상응하는/비례하는', explanation: 'be commensurate with(~에 상응하는/비례하는)는 급여·보상 문맥의 900+ 초빈출 연어! equivalent to, proportional to, compatible with(호환되는)와 전치사·의미를 구분하세요.', translation: '지역 이사 직책의 초봉은 합격자의 경력 수준과 전문 자격에 상응하여 책정될 것이다.' },
-      { id: 'hq30_25', num: 25, category: 'hq30', tag: '고퀄특집 #25', sentence: 'A number of employees ___ expressed concerns about the upcoming changes to the benefits package.', options: ['has', 'have', 'is', 'was'], answer: 1, keyPoint: 'A number of + 복수명사 + 복수동사(have)', explanation: "A number of + 복수명사 = '많은 ~' → 복수 취급! 뒤에 능동 과거분사(expressed)가 있으므로 복수 조동사 have가 정답입니다. (cf. The number of + 복수명사는 단수 취급)", translation: '많은 직원들이 다가오는 복리후생 패키지 변경에 대해 우려를 표명했다.' },
-      { id: 'hq30_26', num: 26, category: 'hq30', tag: '고퀄특집 #26', sentence: 'Each of the applicants ___ required to submit a portfolio demonstrating their previous design work.', options: ['is', 'are', 'were', 'have been'], answer: 0, keyPoint: 'Each of the + 복수명사 + 단수동사(is)', explanation: 'Each of the + 복수명사 구문의 핵심 주어는 Each(각각)이므로 항상 단수 동사(is)와 수일치합니다!', translation: '지원자 각자는 이전 디자인 작업을 보여주는 포트폴리오를 제출해야 한다.' },
-      { id: 'hq30_27', num: 27, category: 'hq30', tag: '고퀄특집 #27', sentence: 'Horizon Electronics ___ recently announced its acquisition of a smaller competitor in Europe.', options: ['have', 'has', 'having', 'is'], answer: 1, keyPoint: '회사명(고유명사)은 -s로 끝나도 단수 취급(has)', explanation: '회사명(Horizon Electronics)은 끝이 -s로 끝나더라도 하나의 고유명사이므로 단수 취급! 뒤에 과거분사 announced(능동)가 있으므로 단수 현재완료 조동사 has가 정답입니다.', translation: 'Horizon Electronics는 최근 유럽의 소규모 경쟁사 인수를 발표했다.' },
-      { id: 'hq30_28', num: 28, category: 'hq30', tag: '고퀄특집 #28', sentence: 'As a gesture of goodwill following the 24-hour server outage, the telecom provider has agreed to ___ all late payment fees for this month.', options: ['waive', 'deduct', 'exempt', 'discard'], answer: 0, keyPoint: 'waive a fee / charge = 수수료·요금을 면제하다', explanation: "waive a fee / charge(수수료·요금을 면제하다) 토익 핵심 연어! exempt는 보통 'exempt 사람 from 의무/세금' 구조로 사용합니다. deduct(공제하다), discard(폐기하다).", translation: '24시간 서버 중단 이후 호의의 표시로, 해당 통신사는 이번 달 모든 연체료를 면제하기로 합의했다.' },
-      { id: 'hq30_29', num: 29, category: 'hq30', tag: '고퀄특집 #29', sentence: '___ results are expected across all regional branches.', options: ['Compare', 'Comparable', 'Comparably', 'Comparing'], answer: 1, keyPoint: '형용사(Comparable) + 명사(results)', explanation: '명사(results) 앞에서 수식하는 형용사 자리! comparable(비슷한, 비교할 만한)이 정답입니다. Compare(동), Comparably(부), Comparing(분사).', translation: '모든 지역 지점에서 비슷한(비교할 만한) 성과가 예상된다.' },
-      { id: 'hq30_30', num: 30, category: 'hq30', tag: '고퀄특집 #30', sentence: 'Customers can review the design options ___ kitchen floors and countertop before visiting the showroom.', options: ['at', 'off', 'for', 'onto'], answer: 2, keyPoint: 'options for + 명사 = ~에 대한/~용 선택지(옵션)', explanation: 'options for + 명사(~에 대한/~용 선택지/옵션) 연어! at/off/onto는 문맥상 부적합합니다.', translation: '고객들은 쇼룸을 방문하기 전에 주방 바닥과 조리대용 디자인 옵션을 미리 검토할 수 있다.' },
-
-      // -----------------------------------------------------------------------
-      // CORE UNIT 1: 콜로케이션 (9)
-      // -----------------------------------------------------------------------
-      { id: 'col_1', category: 'collocation', tag: '기출빈출', sentence: 'All laboratory personnel must ___ adhere to the updated biosafety protocols during chemical handling.', options: ['strictly', 'narrowly', 'hardly', 'briefly'], answer: 0, keyPoint: 'strictly adhere to ~을 엄격히 준수하다', explanation: '동사 adhere to(~을 준수하다)와 가장 자연스럽게 결합하는 부사는 strictly(엄격히)입니다.', translation: '모든 연구실 직원은 화학 물질 취급 시 개정된 생물안전 수칙을 엄격히 준수해야 합니다.' },
-      { id: 'col_2', category: 'collocation', tag: '기출빈출', sentence: 'The engineering team worked overtime throughout the weekend in order to ___ the tight project deadline.', options: ['reach', 'meet', 'catch', 'hold'], answer: 1, keyPoint: 'meet a deadline 마감 기한을 맞추다', explanation: '마감 기한(deadline)이나 요구 사항을 "충족하다/맞추다"라고 할 때는 무조건 meet을 사용합니다.', translation: '엔지니어링 팀은 빠듯한 프로젝트 마감 기한을 맞추기 위해 주말 내내 초과 근무를 했습니다.' },
-      { id: 'col_3', category: 'collocation', tag: '기출빈출', sentence: 'An independent auditing firm has been hired to ___ a thorough investigation into the billing discrepancies.', options: ['operate', 'conduct', 'act', 'direct'], answer: 1, keyPoint: 'conduct an investigation 조사를 실시하다', explanation: 'investigation(조사), survey(설문조사), audit(감사)을 "실시하다"는 동사 conduct가 정답입니다.', translation: '청구서 불일치에 대한 철저한 조사를 실시하기 위해 독립 감사 법인이 고용되었습니다.' },
-      { id: 'col_4', category: 'collocation', tag: '고득점 함정', sentence: 'All employee benefits are administered in ___ with federal labor regulations and company guidelines.', options: ['relation', 'addition', 'accordance', 'response'], answer: 2, keyPoint: 'in accordance with ~에 따라', explanation: '전치사 with와 결합해 "~에 따라"를 만드는 표현은 in accordance with입니다. 나머지는 전치사 to와 씁니다.', translation: '모든 직원 복리후생은 연방 노동 규정 및 회사 지침에 따라 운영됩니다.' },
-      { id: 'col_5', category: 'collocation', tag: '고득점 함정', sentence: 'The revamped digital advertising campaign is projected to ___ impressive results in the third quarter.', options: ['incur', 'submit', 'yield', 'conclude'], answer: 2, keyPoint: 'yield results / profits 결과를 내다, 수익을 산출하다', explanation: 'yield는 "(결과·수익을) 내다/산출하다" 뜻으로 results, profits와 결합합니다. incur는 비용·손실에 씁니다.', translation: '개편된 디지털 광고 캠페인은 3분기에 인상적인 성과를 낼 것으로 예상됩니다.' },
-      { id: 'col_6', category: 'collocation', tag: '고득점 함정', sentence: 'Providing transparent financial data enables shareholders to make an ___ decision regarding future investments.', options: ['informed', 'instructed', 'notified', 'announced'], answer: 0, keyPoint: 'make an informed decision 정보에 근거한 결정을 내리다', explanation: 'make an informed decision은 "정보에 근거한 현명한 결정을 내리다"라는 비즈니스 빈출 표현입니다.', translation: '투명한 재무 데이터를 제공하면 주주들이 향후 투자와 관련해 정보에 근거한 결정을 내릴 수 있습니다.' },
-      { id: 'col_7', category: 'collocation', tag: '기출빈출', sentence: 'Beginning next month, Vertex Logistics will ___ a comprehensive cybersecurity policy across all regional hubs.', options: ['install', 'implement', 'insert', 'involve'], answer: 1, keyPoint: 'implement a policy 정책을 시행하다', explanation: 'policy(정책), plan(계획), regulation(규정)을 시행하다는 implement가 정답입니다.', translation: '다음 달부터 버텍스 로지스틱스는 모든 지역 거점에 걸쳐 포괄적인 사이버 보안 정책을 시행할 예정입니다.' },
-      { id: 'col_8', category: 'collocation', tag: '기출빈출', sentence: 'The launch of the next-generation electric sedan is ___ anticipated by automotive analysts worldwide.', options: ['closely', 'highly', 'briefly', 'barely'], answer: 1, keyPoint: 'highly anticipated 크게 기대되는', explanation: 'anticipated(기대되는), recommended(추천되는) 앞에서는 부사 highly가 단골로 쓰입니다.', translation: '차세대 전기 세단의 출시는 전 세계 자동차 애널리스트들로부터 큰 기대를 모으고 있습니다.' },
-      { id: 'col_9', category: 'collocation', tag: '고득점 함정', sentence: 'Our dedicated support agents are trained to promptly ___ any concerns raised by enterprise clients.', options: ['respond', 'reply', 'address', 'react'], answer: 2, keyPoint: 'address concerns / issues 문제를 다루다, 해결하다', explanation: '빈칸 뒤에 바로 목적어가 있으므로 타동사 address가 정답입니다. respond/reply/react는 전치사 to가 필요합니다.', translation: '당사의 전담 지원 상담원들은 기업 고객이 제기하는 모든 우려 사항을 신속하게 해결하도록 훈련받았습니다.' },
-
-      // -----------------------------------------------------------------------
-      // CORE UNIT 2: 동사 & 전치사 (9)
-      // -----------------------------------------------------------------------
-      { id: 'vp_1', category: 'verb_prep', tag: '기출빈출', sentence: 'Conference attendees are kindly asked to refrain ___ using mobile devices during the keynote presentation.', options: ['to', 'from', 'of', 'with'], answer: 1, keyPoint: 'refrain from + -ing ~을 삼가다', explanation: 'refrain은 항상 전치사 from + 동명사(-ing)와 결합합니다.', translation: '콘퍼런스 참석자 여러분께서는 기조연설 도중 모바일 기기 사용을 삼가 주시기 바랍니다.' },
-      { id: 'vp_2', category: 'verb_prep', tag: '기출빈출', sentence: 'Online subscription renewals currently account ___ nearly sixty percent of the software company’s annual revenue.', options: ['of', 'by', 'for', 'to'], answer: 2, keyPoint: 'account for (비율을) 차지하다 / ~을 설명하다', explanation: 'account for는 "(비율을) 차지하다" 또는 "(이유를) 설명하다" 뜻의 필수 구동사입니다.', translation: '온라인 구독 갱신은 현재 그 소프트웨어 회사 연간 매출의 거의 60퍼센트를 차지합니다.' },
-      { id: 'vp_3', category: 'verb_prep', tag: '고득점 함정', sentence: 'Chief executives attribute the sudden surge in quarterly profits ___ the streamlined distribution network.', options: ['with', 'for', 'from', 'to'], answer: 3, keyPoint: 'attribute A to B A를 B의 탓/덕분으로 돌리다', explanation: '동사 attribute는 목적어 A 뒤에 전치사 to를 취해 원인을 B로 돌립니다.', translation: '최고 경영진은 분기 수익의 급증을 효율화된 유통망 덕분으로 보고 있습니다.' },
-      { id: 'vp_4', category: 'verb_prep', tag: '기출빈출', sentence: 'Every contractor working on the municipal construction site must comply ___ local environmental standards.', options: ['to', 'with', 'for', 'on'], answer: 1, keyPoint: 'comply with ~을 준수하다 (= adhere to)', explanation: 'comply는 전치사 with와 짝을 이룹니다. adhere to, conform to와 비교해 암기하세요.', translation: '시립 건설 현장에서 일하는 모든 도급업체는 지역 환경 기준을 준수해야 합니다.' },
-      { id: 'vp_5', category: 'verb_prep', tag: '고득점 함정', sentence: 'The board of directors will ___ the proposed acquisition during tomorrow’s closed-door executive session.', options: ['talk', 'speak', 'discuss', 'refer'], answer: 2, keyPoint: 'discuss + 목적어 (전치사 about 불필요)', explanation: 'discuss는 완전 타동사이므로 전치사 없이 바로 목적어를 받습니다.', translation: '이사회는 내일 비공개 임원 회의에서 제안된 인수 건을 논의할 예정입니다.' },
-      { id: 'vp_6', category: 'verb_prep', tag: '기출빈출', sentence: 'The human resources department will provide all incoming interns ___ a detailed orientation handbook.', options: ['to', 'for', 'with', 'by'], answer: 2, keyPoint: 'provide A(사람) with B(사물)', explanation: 'provide는 "사람(A)에게 사물(B)을 제공하다"일 때 전치사 with를 씁니다.', translation: '인사부는 신입 인턴 전원에게 상세한 오리엔테이션 안내서를 제공할 것입니다.' },
-      { id: 'vp_7', category: 'verb_prep', tag: '기출빈출', sentence: 'Founded in 2012, Meridian BioLabs specializes ___ developing rapid diagnostic kits for rural clinics.', options: ['at', 'in', 'on', 'for'], answer: 1, keyPoint: 'specialize in ~을 전문으로 하다', explanation: 'specialize는 자동사로 전치사 in과 결합해 "~을 전문으로 하다" 뜻으로 쓰입니다.', translation: '2012년에 설립된 메리디안 바이오랩스는 지방 의원을 위한 신속 진단 키트 개발을 전문으로 합니다.' },
-      { id: 'vp_8', category: 'verb_prep', tag: '고득점 함정', sentence: 'Several senior engineers strongly objected to ___ the product release without completing final stress tests.', options: ['delay', 'delayed', 'delaying', 'be delayed'], answer: 2, keyPoint: 'object to + 동명사(-ing)', explanation: 'object to의 to는 전치사 to이므로 뒤에 동명사(delaying)가 와야 합니다.', translation: '여러 수석 엔지니어들은 최종 부하 테스트를 완료하지 않고 제품 출시를 연기하는 것에 강하게 반대했습니다.' },
-      { id: 'vp_9', category: 'verb_prep', tag: '기출빈출', sentence: 'We sincerely apologize ___ any inconvenience caused by the unscheduled maintenance of our payment portal.', options: ['to', 'with', 'for', 'of'], answer: 2, keyPoint: 'apologize for + 이유/명사', explanation: 'apologize는 사람 앞에는 to, 이유/내용 앞에는 for를 씁니다.', translation: '결제 포털의 예고 없는 점검으로 인해 발생한 불편에 대해 진심으로 사과드립니다.' },
-
-      // -----------------------------------------------------------------------
-      // CORE UNIT 3: 시제 & 수일치 (9)
-      // -----------------------------------------------------------------------
-      { id: 'ts_1', category: 'tense', tag: '기출빈출', sentence: 'Over the past decade, Apex Renewables ___ its wind-power operations into twelve European markets.', options: ['expands', 'has expanded', 'will expand', 'is expanding'], answer: 1, keyPoint: 'Over the past + 기간 → 현재완료(have/has p.p.)', explanation: '"Over the past decade(지난 10년간)"는 과거~현재 기간이므로 현재완료(has expanded)가 정답입니다.', translation: '지난 10년간 에이펙스 리뉴어블스는 풍력 발전 사업을 12개 유럽 시장으로 확장해 왔습니다.' },
-      { id: 'ts_2', category: 'tense', tag: '고득점 함정', sentence: 'By the time the keynote speaker arrives at the auditorium, the technical crew ___ testing the sound system.', options: ['finished', 'has finished', 'will have finished', 'finishes'], answer: 2, keyPoint: 'By the time + 현재시제, 주절 미래완료(will have p.p.)', explanation: '미래 시점을 나타내는 By the time절과 함께 그 이전 완료를 뜻하는 미래완료(will have finished)를 씁니다.', translation: '기조 연설자가 강당에 도착할 때쯤이면, 기술팀은 음향 시스템 테스트를 마쳤을 것입니다.' },
-      { id: 'ts_3', category: 'tense', tag: '기출빈출', sentence: 'Once the revised budget ___ formal approval from the finance committee, the office renovation will begin.', options: ['will receive', 'receives', 'received', 'receiving'], answer: 1, keyPoint: '시간/조건 부사절에서는 현재시제가 미래를 대신', explanation: 'Once가 이끄는 시간 부사절에서는 will 대신 현재시제(receives)를 씁니다.', translation: '수정된 예산안이 재무위원회의 공식 승인을 받자마자 사무실 리노베이션이 시작될 것입니다.' },
-      { id: 'ts_4', category: 'tense', tag: '고득점 함정', sentence: 'The safety inspector insisted that every warehouse employee ___ protective eyewear while operating forklifts.', options: ['wears', 'wore', 'wear', 'wearing'], answer: 2, keyPoint: '주장·요구·제안 동사 + that + 주어 + (should) 동사원형', explanation: '당위성을 나타내는 insist that절에서는 should가 생략되어 동사원형(wear)을 씁니다.', translation: '안전 점검관은 모든 창고 직원이 지게차를 운전하는 동안 보호 안경을 착용해야 한다고 주장했습니다.' },
-      { id: 'ts_5', category: 'tense', tag: '고득점 함정', sentence: 'The number of international buyers attending the annual textile expo ___ steadily since 2023.', options: ['have risen', 'has risen', 'are rising', 'were rising'], answer: 1, keyPoint: 'The number of + 복수명사 + 단수동사', explanation: 'The number of ~는 핵심 주어가 단수 number이므로 단수동사(has risen)를 씁니다.', translation: '연례 섬유 박람회에 참석하는 해외 바이어의 수는 2023년 이후 꾸준히 증가해 왔습니다.' },
-      { id: 'ts_6', category: 'tense', tag: '기출빈출', sentence: 'Ms. Takahashi ___ as the regional sales director since she transferred to the Tokyo headquarters in 2021.', options: ['served', 'serves', 'has served', 'will serve'], answer: 2, keyPoint: 'since + 과거시점 → 주절 현재완료', explanation: 'since절이 있으면 주절에는 현재완료(has served)가 1초 정답입니다.', translation: '다카하시 씨는 2021년 도쿄 본사로 발령받은 이래 지역 영업 이사로 재직해 왔습니다.' },
-      { id: 'ts_7', category: 'tense', tag: '기출빈출', sentence: 'Each of the newly hired financial analysts ___ required to complete a two-week compliance seminar.', options: ['are', 'is', 'were', 'have been'], answer: 1, keyPoint: 'Each of the + 복수명사 + 단수동사', explanation: '문장의 진짜 주어는 단수 대명사 Each이므로 단수동사(is)와 수일치해야 합니다.', translation: '새로 채용된 재무 분석가 각자는 2주간의 준법 교육 세미나를 이수해야 합니다.' },
-      { id: 'ts_8', category: 'tense', tag: '기출빈출', sentence: 'The quarterly earnings briefing ___ to take place yesterday afternoon, but it was postponed due to severe weather.', options: ['schedules', 'is scheduling', 'was scheduled', 'has scheduled'], answer: 2, keyPoint: 'be scheduled to V + 과거 단서(yesterday)', explanation: '수동 의미(be scheduled to)와 과거 단서 yesterday에 맞춰 과거 수동태(was scheduled)가 정답입니다.', translation: '분기 실적 브리핑은 어제 오후에 열릴 예정이었으나, 악천후로 인해 연기되었습니다.' },
-      { id: 'ts_9', category: 'tense', tag: '고득점 함정', sentence: 'Prior to the CEO’s arrival at the Seoul branch yesterday, the marketing team ___ the final slide deck.', options: ['has already finalized', 'will finalize', 'had already finalized', 'finalizing'], answer: 2, keyPoint: '과거 시점보다 더 앞선 완료 → 과거완료(had p.p.)', explanation: '어제 CEO 도착(과거)보다 더 이전에 완료된 일이므로 과거완료(had already finalized)가 정답입니다.', translation: '어제 CEO가 서울 지사에 도착하기 전에, 마케팅 팀은 이미 최종 발표 슬라이드를 마무리해 두었습니다.' },
-
-      // -----------------------------------------------------------------------
-      // CORE UNIT 4: 품사 & 형태 (9)
-      // -----------------------------------------------------------------------
-      { id: 'wf_1', category: 'word_form', tag: '고득점 함정', sentence: 'All international travel reimbursement claims require written ___ from a department supervisor prior to processing.', options: ['approve', 'approval', 'approved', 'approving'], answer: 1, keyPoint: '-al로 끝나는 함정 명사: approval(승인)', explanation: '형용사 written의 수식을 받는 목적어(명사) 자리이므로 명사 approval이 정답입니다.', translation: '모든 해외 출장 경비 환급 청구서는 처리 전 부서 관리자의 서면 승인이 필요합니다.' },
-      { id: 'wf_2', category: 'word_form', tag: '고득점 함정', sentence: 'If you have questions regarding your extended warranty coverage, please contact a customer service ___.', options: ['represent', 'representative', 'representatively', 'representing'], answer: 1, keyPoint: '-ive로 끝나는 사람 명사: representative(담당자)', explanation: '관사 a와 복합명사를 이루는 명사 자리이며 representative는 "담당자(가산명사)"로 빈출됩니다.', translation: '연장 보증 범위에 대해 문의 사항이 있으시면 고객 서비스 담당자에게 연락해 주십시오.' },
-      { id: 'wf_3', category: 'word_form', tag: '기출빈출', sentence: 'The upgraded manufacturing line is ___ more energy-efficient than the equipment installed five years ago.', options: ['significant', 'significance', 'significantly', 'signify'], answer: 2, keyPoint: '비교급 수식은 부사(significantly + more ~)', explanation: '비교급 형용사(more energy-efficient)를 수식하는 부사 significantly가 정답입니다.', translation: '업그레이드된 제조 라인은 5년 전에 설치된 장비보다 에너지 효율이 상당히 더 높습니다.' },
-      { id: 'wf_4', category: 'word_form', tag: '기출빈출', sentence: 'Despite rising raw material costs, the executives remained ___ that the new product line would surpass sales targets.', options: ['confidently', 'confidence', 'confident', 'confide'], answer: 2, keyPoint: '2형식 동사 remain + 형용사 보어', explanation: 'remain은 2형식 동사로 뒤에 주격 보어인 형용사(confident)가 와야 합니다.', translation: '원자재 비용 상승에도 불구하고, 경영진은 신제품 라인이 판매 목표를 초과 달성할 것이라고 확신했습니다.' },
-      { id: 'wf_5', category: 'word_form', tag: '고득점 함정', sentence: 'Many daily commuters found it ___ to reach the downtown district while the main bridge was undergoing repairs.', options: ['difficulty', 'difficult', 'difficulties', 'difficultly'], answer: 1, keyPoint: '5형식 find + it + 형용사 + to V', explanation: 'find는 5형식 동사로 목적격 보어 자리에 형용사(difficult)를 취합니다.', translation: '많은 통근자들은 주 교량 보수 공사 중 도심 지역에 도달하는 것이 어렵다고 느꼈습니다.' },
-      { id: 'wf_6', category: 'word_form', tag: '고득점 함정', sentence: 'All employees ___ in next Saturday’s charity marathon will receive a complimentary athletic jersey.', options: ['participated', 'participate', 'participating', 'participation'], answer: 2, keyPoint: '자동사 participate의 명사 수식은 현재분사(participating)', explanation: 'participate는 자동사이므로 수동(participated)이 불가하고 능동 현재분사 participating이 정답입니다.', translation: '다음 주 토요일 자선 마라톤에 참가하는 모든 직원은 무료 운동복을 받게 됩니다.' },
-      { id: 'wf_7', category: 'word_form', tag: '기출빈출', sentence: 'The consulting firm delivered a ___ analysis of our global supply chain vulnerabilities during the board meeting.', options: ['comprehend', 'comprehensively', 'comprehensive', 'comprehension'], answer: 2, keyPoint: '관사(a) + [형용사] + 명사(analysis)', explanation: '관사 a와 명사 analysis 사이에서 명사를 수식하는 형용사 comprehensive가 정답입니다.', translation: '그 컨설팅 회사는 이사회에서 글로벌 공급망 취약점에 대한 포괄적인 분석을 발표했습니다.' },
-      { id: 'wf_8', category: 'word_form', tag: '기출빈출', sentence: 'Introducing flexible remote-work schedules has noticeably boosted overall employee ___ across all divisions.', options: ['productive', 'productively', 'productivity', 'produce'], answer: 2, keyPoint: '타동사(boosted) 목적어 자리 → 명사(productivity)', explanation: '타동사 boosted의 목적어 역할을 하는 복합명사(employee productivity)를 완성하는 명사가 정답입니다.', translation: '유연한 원격 근무 일정 도입은 전반적인 직원 생산성을 눈에 띄게 높였습니다.' },
-      { id: 'wf_9', category: 'word_form', tag: '기출빈출', sentence: 'The redesigned onboarding portal has ___ reduced the administrative time required to register new hires.', options: ['effective', 'effect', 'effectively', 'effectiveness'], answer: 2, keyPoint: '조동사(has) + [부사] + 과거분사(reduced)', explanation: '현재완료 동사구(has reduced) 사이에서 동사를 수식하는 자리는 부사(effectively) 자리입니다.', translation: '새롭게 설계된 온보딩 포털은 신입 사원 등록 행정 시간을 효과적으로 단축했습니다.' }
-    ];
-
-    /**
-     * =========================================================================
-     * 5. STATE MANAGEMENT & PERSISTENCE
-     * =========================================================================
-     */
-    const STORAGE_KEY = 'toeic_part5_master_v2';
-
-    function getTodayStr() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    }
-
-    function loadPersistedState() {
-      const defaults = {
-        xp: 0,
-        streak: 1,
-        lastStudyDate: getTodayStr(),
-        answeredCorrectIds: [],
-        memorizedBizIds: [],
-        totalAttempted: 0,
-        totalCorrect: 0,
-        wrongIds: [],
-        bookmarkIds: [],
-        timerMode: false,
-        instantGrade: true,
-        soundEnabled: true,
-      };
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaults;
-        const parsed = JSON.parse(raw);
-        const merged = { ...defaults, ...parsed };
-        const today = getTodayStr();
-        if (merged.lastStudyDate !== today) {
-          const diffDays = Math.round((new Date(today) - new Date(merged.lastStudyDate)) / (1000 * 60 * 60 * 24));
-          if (diffDays === 1) merged.streak += 1;
-          else if (diffDays > 1) merged.streak = 1;
-          merged.lastStudyDate = today;
-        }
-        return merged;
-      } catch (e) {
-        return defaults;
-      }
-    }
-
-    const persisted = loadPersistedState();
-    const state = {
-      ...persisted,
-      view: 'home', // 'home' | 'quiz' | 'result' | 'review' | 'biz_study'
-      homeTab: 'special', // 'special' | 'core'
-      reviewFilter: 'all',
-      bizStudy: {
-        mode: 'card', // 'card' | 'list'
-        index: 0,
-        hideMeaning: false,
-        hideTerm: false,
-        revealed: false
-      },
-      quiz: {
-        modeTitle: '',
-        questions: [],
-        currentIndex: 0,
-        selectedOption: null,
-        checked: false,
-        isCorrect: false,
-        timedOut: false,
-        combo: 0,
-        maxCombo: 0,
-        sessionCorrect: 0,
-        sessionXP: 0,
-        sessionWrongItems: [],
-        questionStartTime: 0,
-        totalTimeMs: 0,
-        timeLeft: 15,
-        timerInterval: null,
-      }
-    };
-
-    function saveState() {
-      try {
-        const payload = {
-          xp: state.xp,
-          streak: state.streak,
-          lastStudyDate: state.lastStudyDate,
-          answeredCorrectIds: state.answeredCorrectIds,
-          memorizedBizIds: state.memorizedBizIds,
-          totalAttempted: state.totalAttempted,
-          totalCorrect: state.totalCorrect,
-          wrongIds: state.wrongIds,
-          bookmarkIds: state.bookmarkIds,
-          timerMode: state.timerMode,
-          instantGrade: state.instantGrade,
-          soundEnabled: state.soundEnabled,
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch (e) {}
-    }
-
-    saveState();
-
-    /**
-     * =========================================================================
-     * 6. UTILITIES & QUIZ ENGINE
-     * =========================================================================
-     */
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function formatBoldRed(text, hideTarget = false) {
-      return text.replace(/\*\*(.*?)\*\*/g, (_, inner) => {
-        if (hideTarget) {
-          return `<span class="inline-block px-2 py-0.5 mx-0.5 rounded-lg bg-slate-200 text-transparent select-none border-b-2 border-slate-400">${inner}</span>`;
-        }
-        return `<strong class="text-duoRed font-black">${inner}</strong>`;
-      });
-    }
-
-    function getCategoryMeta(catId) {
-      if (SPECIAL_META[catId]) return SPECIAL_META[catId];
-      return UNITS.find(u => u.id === catId) || UNITS[0];
-    }
-
-    function getReviewIds() {
-      return Array.from(new Set([...state.wrongIds, ...state.bookmarkIds]));
-    }
-
-    function clearQuizTimer() {
-      if (state.quiz.timerInterval) {
-        clearInterval(state.quiz.timerInterval);
-        state.quiz.timerInterval = null;
-      }
-    }
-
-    function startQuiz(questions, modeTitle, shouldShuffle = true) {
-      if (!questions || questions.length === 0) return;
-      SoundEngine.tap();
-      clearQuizTimer();
-      state.view = 'quiz';
-      state.quiz = {
-        modeTitle,
-        questions: shouldShuffle ? shuffleArray(questions) : [...questions],
-        currentIndex: 0,
-        selectedOption: null,
-        checked: false,
-        isCorrect: false,
-        timedOut: false,
-        combo: 0,
-        maxCombo: 0,
-        sessionCorrect: 0,
-        sessionXP: 0,
-        sessionWrongItems: [],
-        questionStartTime: Date.now(),
-        totalTimeMs: 0,
-        timeLeft: 15,
-        timerInterval: null,
-      };
-      render();
-      startQuestionTimer();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function startQuestionTimer() {
-      clearQuizTimer();
-      state.quiz.questionStartTime = Date.now();
-      state.quiz.timeLeft = 15;
-      if (!state.timerMode || state.quiz.checked) return;
-
-      state.quiz.timerInterval = setInterval(() => {
-        state.quiz.timeLeft = Math.max(0, +(state.quiz.timeLeft - 0.1).toFixed(1));
-        updateTimerUI();
-        if (state.quiz.timeLeft <= 0) {
-          clearQuizTimer();
-          handleTimeOut();
-        }
-      }, 100);
-    }
-
-    function updateTimerUI() {
-      const bar = document.getElementById('timer-bar-fill');
-      const txt = document.getElementById('timer-text');
-      if (!bar || !txt) return;
-      bar.style.width = `${(state.quiz.timeLeft / 15) * 100}%`;
-      txt.textContent = `${Math.ceil(state.quiz.timeLeft)}s`;
-      if (state.quiz.timeLeft <= 5) {
-        bar.classList.remove('bg-duoBlue', 'bg-duoGold');
-        bar.classList.add('bg-duoRed');
-        txt.classList.add('text-duoRed');
-        txt.classList.remove('text-duoBlue');
-      } else if (state.quiz.timeLeft <= 9) {
-        bar.classList.remove('bg-duoBlue', 'bg-duoRed');
-        bar.classList.add('bg-duoGold');
-      }
-    }
-
-    function handleTimeOut() {
-      if (state.quiz.checked) return;
-      state.quiz.timedOut = true;
-      checkAnswer(true);
-    }
-
-    function selectOption(idx) {
-      if (state.quiz.checked) return;
-      const q = state.quiz.questions[state.quiz.currentIndex];
-      if (!q || idx < 0 || idx >= q.options.length) return;
-      SoundEngine.tap();
-      state.quiz.selectedOption = idx;
-      if (q.type === 'inline' && state.instantGrade) {
-        checkAnswer(false);
-        return;
-      }
-      render();
-    }
-
-    function checkAnswer(isTimeout = false) {
-      if (state.quiz.checked) return;
-      if (!isTimeout && state.quiz.selectedOption === null) return;
-
-      clearQuizTimer();
-      const q = state.quiz.questions[state.quiz.currentIndex];
-      const elapsed = Math.min(Date.now() - state.quiz.questionStartTime, 30000);
-      state.quiz.totalTimeMs += elapsed;
-
-      const isCorrect = !isTimeout && state.quiz.selectedOption === q.answer;
-      state.quiz.checked = true;
-      state.quiz.isCorrect = isCorrect;
-
-      state.totalAttempted += 1;
-      if (isCorrect) {
-        state.totalCorrect += 1;
-        state.quiz.sessionCorrect += 1;
-        state.quiz.combo += 1;
-        if (state.quiz.combo > state.quiz.maxCombo) state.quiz.maxCombo = state.quiz.combo;
-        const earned = 10 + (state.quiz.combo >= 3 ? 5 : 0) + (state.timerMode ? 3 : 0);
-        state.quiz.sessionXP += earned;
-        state.xp += earned;
-
-        if (!state.answeredCorrectIds.includes(q.id)) state.answeredCorrectIds.push(q.id);
-        state.wrongIds = state.wrongIds.filter(id => id !== q.id);
-        SoundEngine.correct();
-      } else {
-        state.quiz.combo = 0;
-        state.quiz.sessionWrongItems.push(q);
-        if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
-        SoundEngine.wrong();
-      }
-
-      saveState();
-      render();
-    }
-
-    function nextQuestion() {
-      SoundEngine.tap();
-      if (state.quiz.currentIndex + 1 < state.quiz.questions.length) {
-        state.quiz.currentIndex += 1;
-        state.quiz.selectedOption = null;
-        state.quiz.checked = false;
-        state.quiz.isCorrect = false;
-        state.quiz.timedOut = false;
-        render();
-        startQuestionTimer();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        clearQuizTimer();
-        state.view = 'result';
-        SoundEngine.complete();
-        render();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }
-
-    function startBizBlankQuiz(shouldShuffle = true) {
-      const qs = BIZ_COLLOCATIONS_25.map(item => {
-        const opts = shuffleArray([item.quizAnswer, ...item.distractors]);
-        return {
-          id: `bizq_${item.num}`,
-          num: item.num,
-          category: 'biz25',
-          tag: `고급연어 #${item.num}`,
-          sentence: item.quizSentence,
-          options: opts,
-          answer: opts.indexOf(item.quizAnswer),
-          keyPoint: `${item.term} = ${item.meaning}`,
-          explanation: `비즈니스 고급 연어 "${item.term}"(${item.meaning})가 문맥에 가장 자연스럽습니다.`,
-          translation: item.translation.replace(/\*\*/g, '')
-        };
-      });
-      startQuiz(qs, '고급 연어 25 빈칸 퀴즈', shouldShuffle);
-    }
-
-    /**
-     * =========================================================================
-     * 7. MODALS (Set Launchers & Exit Confirmation)
+     * 7. MODALS (Bottom-Sheet Deck Selector & Exit Confirmation)
      * =========================================================================
      */
     function openSetModal(setId) {
       SoundEngine.tap();
-      const meta = SPECIAL_META[setId];
-      const is35 = setId === 'urgent35' || setId === 'colloc35';
-      const is30 = setId === 'hq30';
-      const totalCount = is35 ? 35 : (is30 ? 30 : 15);
-      const btnColorClass = setId === 'urgent35'
-        ? 'btn-purple'
-        : (setId === 'colloc35' ? 'btn-teal' : (is30 ? 'btn-rose' : 'btn-green'));
-      const accentBg = setId === 'urgent35'
-        ? 'bg-purple-50 border-purple-200 text-purple-900'
-        : (setId === 'colloc35' ? 'bg-teal-50 border-teal-200 text-teal-900' : 'bg-green-50 border-green-200 text-green-900');
-
       const modalRoot = document.getElementById('modal-root');
-      modalRoot.innerHTML = `
-        <div class="w-full max-w-[380px] bg-white rounded-3xl p-5 shadow-2xl border-2 border-duoBorder animate-pop">
-          <div class="flex items-start justify-between mb-3">
-            <div>
-              <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full" style="background:${meta.softBg}; color:${meta.darkColor};">
-                ${meta.icon} ${meta.badge}
-              </span>
-              <h3 class="text-lg font-black text-duoText mt-1.5">${meta.title}</h3>
-              <p class="text-xs text-duoMuted mt-0.5">${is30 ? '실전 토익 Part 5 4지선다(A/B/C/D)로 풀어보세요!' : '괄호 안 보기를 바로 터치해 1초 만에 골라보세요!'}</p>
-            </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-xl flex items-center justify-center text-gray-400 hover:bg-gray-100 font-bold">✕</button>
-          </div>
+      // Switch modal container to bottom-sheet layout
+      modalRoot.className = 'fixed inset-0 z-50 flex items-end justify-center bg-black/45 backdrop-blur-[2px]';
 
+      // Helper for solved counts
+      const getCount = (catId) => {
+        const qs = QUESTION_BANK.filter(q => q.category === catId);
+        const done = qs.filter(q => state.answeredCorrectIds.includes(q.id)).length;
+        return { done, total: qs.length, pct: Math.round((done / qs.length) * 100) };
+      };
+
+      let badgeHtml = '';
+      let titleText = '';
+      let subText = '';
+      let prog = { done: 0, total: 0, pct: 0 };
+      let progressBarColor = '#58CC02';
+      let bodyHtml = '';
+
+      if (setId === 'core36') {
+        const coreIds = ['collocation', 'verb_prep', 'tense', 'word_form'];
+        const coreQs = QUESTION_BANK.filter(q => coreIds.includes(q.category));
+        const coreDone = coreQs.filter(q => state.answeredCorrectIds.includes(q.id)).length;
+        prog = { done: coreDone, total: coreQs.length, pct: Math.round((coreDone / coreQs.length) * 100) };
+        progressBarColor = '#1CB0F6';
+        badgeHtml = `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-duoBlueSoft text-duoBlueDark">📘 Part 5 핵심 4대 영역</span>`;
+        titleText = '핵심문법 36제';
+        subText = '원하는 문법 유닛을 선택하거나 전체 랜덤에 도전하세요.';
+        bodyHtml = `
+          <div class="grid grid-cols-2 gap-2.5">
+            ${UNITS.map(u => {
+              const p = getCount(u.id);
+              return `
+                <button onclick="closeModal(); startUnitQuiz('${u.id}')" class="btn-3d btn-outline p-3 rounded-2xl text-left flex flex-col gap-1">
+                  <div class="flex items-center justify-between w-full">
+                    <span class="text-lg">${u.icon}</span>
+                    <span class="text-[11px] font-black px-2 py-0.5 rounded-full" style="background:${u.softBg}; color:${u.darkColor};">${p.done}/${p.total}</span>
+                  </div>
+                  <div class="text-xs font-black text-duoText">${u.title}</div>
+                  <div class="text-[10px] text-duoMuted truncate">${u.subtitle}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <button onclick="closeModal(); launchCoreAllRandom()" class="btn-3d btn-blue w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-between mt-1">
+            <span>🎲 전체 36제 랜덤 도전</span>
+            <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">전 영역 혼합</span>
+          </button>
+        `;
+      } else if (setId === 'biz25') {
+        const bizDone = state.memorizedBizIds.length;
+        prog = { done: bizDone, total: BIZ_COLLOCATIONS_25.length, pct: Math.round((bizDone / BIZ_COLLOCATIONS_25.length) * 100) };
+        progressBarColor = '#FFC800';
+        badgeHtml = `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">👑 SET D · 고급 연어</span>`;
+        titleText = '토익 비즈니스 고급 연어 25';
+        subText = '연어·예문 카드로 암기하고 빈칸 퀴즈로 실력을 점검하세요.';
+        bodyHtml = `
+          <div class="space-y-2.5">
+            <button onclick="closeModal(); openBizStudy('card')" class="btn-3d btn-navy w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-between">
+              <span>🃏 연어 & 예문 카드 보기</span>
+              <span class="text-xs bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">카드·리스트</span>
+            </button>
+            <button onclick="closeModal(); startBizBlankQuiz(true)" class="btn-3d btn-gold w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-between">
+              <span>📝 고급 연어 빈칸 퀴즈 (25문)</span>
+              <span class="text-xs bg-black/10 px-2 py-0.5 rounded-full">4지선다</span>
+            </button>
+          </div>
+        `;
+      } else {
+        const meta = SPECIAL_META[setId];
+        prog = getCount(setId);
+        progressBarColor = meta.color;
+        const is35 = setId === 'urgent35' || setId === 'colloc35';
+        const is30 = setId === 'hq30';
+        const totalCount = is35 ? 35 : (is30 ? 30 : 15);
+        const btnColorClass = setId === 'urgent35'
+          ? 'btn-purple'
+          : (setId === 'colloc35' ? 'btn-teal' : (is30 ? 'btn-rose' : 'btn-green'));
+        const accentBg = setId === 'urgent35'
+          ? 'bg-purple-50 border-purple-200 text-purple-900'
+          : (setId === 'colloc35' ? 'bg-teal-50 border-teal-200 text-teal-900' : 'bg-green-50 border-green-200 text-green-900');
+
+        badgeHtml = `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full" style="background:${meta.softBg}; color:${meta.darkColor};">${meta.icon} ${meta.badge}</span>`;
+        titleText = meta.title;
+        subText = is30 ? '실전 토익 Part 5 4지선다(A/B/C/D)로 풀어보세요.' : '괄호 안 보기를 터치해 1초 만에 정답을 골라보세요.';
+
+        bodyHtml = `
           ${!is30 ? `
-            <div class="border rounded-2xl px-3.5 py-2.5 mb-4 flex items-center justify-between ${accentBg}">
+            <div class="border rounded-2xl px-3.5 py-2.5 flex items-center justify-between ${accentBg}">
               <div>
-                <div class="text-xs font-extrabold">⚡ 즉각 채점 (1초 모드)</div>
-                <div class="text-[11px] opacity-80">보기를 탭하면 바로 정답·해설 표시</div>
+                <div class="text-xs font-extrabold">⚡ 1초 즉각채점 모드</div>
+                <div class="text-[11px] opacity-80">단어를 탭하면 바로 정답·해설 표시</div>
               </div>
               <button
                 onclick="toggleInstantGradeInModal('${setId}')"
@@ -1200,12 +419,12 @@
           ` : ''}
 
           <div class="space-y-2.5">
-            <button onclick="launchSpecialSet('${setId}', 'all_order')" class="btn-3d ${btnColorClass} w-full py-3 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-between">
-              <span>📋 전체 ${totalCount}문제 순서대로</span>
-              <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">1~${totalCount}번</span>
+            <button onclick="launchSpecialSet('${setId}', 'all_order')" class="btn-3d ${btnColorClass} w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-between">
+              <span>📋 순서대로 (1~${totalCount}번)</span>
+              <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">전체 ${totalCount}문</span>
             </button>
-            <button onclick="launchSpecialSet('${setId}', 'all_random')" class="btn-3d btn-blue w-full py-3 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-between">
-              <span>🎲 전체 ${totalCount}문제 랜덤 섞기</span>
+            <button onclick="launchSpecialSet('${setId}', 'all_random')" class="btn-3d btn-blue w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-between">
+              <span>🎲 랜덤 ${totalCount}제</span>
               <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">실전감각</span>
             </button>
 
@@ -1230,9 +449,34 @@
               </div>
             ` : ''}
           </div>
+        `;
+      }
+
+      modalRoot.innerHTML = `
+        <div class="w-full max-w-[480px] bg-white rounded-t-3xl px-5 pt-3 pb-7 shadow-2xl border-t-2 border-duoBorder animate-drawer space-y-4">
+          <!-- Drag handle -->
+          <div class="w-10 h-1.5 bg-gray-200 rounded-full mx-auto"></div>
+
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              ${badgeHtml}
+              <h3 class="text-lg font-black text-duoText mt-1.5 leading-tight">${titleText}</h3>
+              <p class="text-xs text-duoMuted mt-0.5">${subText}</p>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-xl flex items-center justify-center text-gray-400 hover:bg-gray-100 font-bold shrink-0">✕</button>
+          </div>
+
+          <!-- Progress Strip -->
+          <div class="bg-gray-50 border border-gray-100 rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
+            <div class="flex-1 h-2.5 bg-gray-200 rounded-full overflow-hidden">
+              <div class="progress-fill h-full rounded-full" style="width:${prog.pct}%; background-color:${progressBarColor};"></div>
+            </div>
+            <span class="text-xs font-black text-duoText tabular-nums">${prog.done}/${prog.total} (${prog.pct}%)</span>
+          </div>
+
+          ${bodyHtml}
         </div>
       `;
-      modalRoot.classList.remove('hidden');
     }
 
     function toggleInstantGradeInModal(setId) {
@@ -1253,25 +497,10 @@
       else if (mode === 'half2') startQuiz(qs.slice(15, 30), `${meta.badge} (16~30번)`, false);
     }
 
-    function toggleInstantGradeInModal(setId) {
-      toggleInstantGrade();
-      openSetModal(setId);
-    }
-
-    function launchSpecialSet(setId, mode) {
-      closeModal();
-      const meta = SPECIAL_META[setId];
-      const qs = QUESTION_BANK.filter(q => q.category === setId).sort((a, b) => a.num - b.num);
-      if (mode === 'all_order') startQuiz(qs, `${meta.badge} (순서대로)`, false);
-      else if (mode === 'all_random') startQuiz(qs, `${meta.badge} (랜덤)`, true);
-      else if (mode === 'part1') startQuiz(qs.slice(0, 12), `${meta.badge} (1~12번)`, false);
-      else if (mode === 'part2') startQuiz(qs.slice(12, 24), `${meta.badge} (13~24번)`, false);
-      else if (mode === 'part3') startQuiz(qs.slice(24, 35), `${meta.badge} (25~35번)`, false);
-    }
-
     function openExitModal() {
       SoundEngine.tap();
       const modalRoot = document.getElementById('modal-root');
+      modalRoot.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-5 backdrop-blur-[2px]';
       modalRoot.innerHTML = `
         <div class="w-full max-w-[360px] bg-white rounded-3xl p-6 text-center shadow-2xl border-2 border-duoBorder animate-pop">
           <div class="text-4xl mb-2">✋</div>
@@ -1283,7 +512,6 @@
           </div>
         </div>
       `;
-      modalRoot.classList.remove('hidden');
     }
 
     function closeModal() {
@@ -1301,7 +529,7 @@
 
     /**
      * =========================================================================
-     * 8. VIEW RENDERERS
+     * 8. VIEW RENDERERS (One-Screen 2x3 Mobile Dashboard Home)
      * =========================================================================
      */
     function renderHome() {
@@ -1311,236 +539,198 @@
       const accuracy = state.totalAttempted > 0 ? Math.round((state.totalCorrect / state.totalAttempted) * 100) : 0;
       const reviewCount = getReviewIds().length;
 
-      // Progress helpers for 4 Special Sets
       const getSetProgress = (catId) => {
         const qs = QUESTION_BANK.filter(q => q.category === catId);
         const done = qs.filter(q => state.answeredCorrectIds.includes(q.id)).length;
         return { done, total: qs.length, pct: Math.round((done / qs.length) * 100) };
       };
+
       const progA = getSetProgress('urgent35');
       const progB = getSetProgress('colloc35');
       const progC = getSetProgress('speed15');
       const progE = getSetProgress('hq30');
       const bizDone = state.memorizedBizIds.length;
-      const bizPct = Math.round((bizDone / BIZ_COLLOCATIONS_25.length) * 100);
+      const progD = { done: bizDone, total: BIZ_COLLOCATIONS_25.length, pct: Math.round((bizDone / BIZ_COLLOCATIONS_25.length) * 100) };
 
-      const specialTabHtml = `
-        <section class="space-y-3.5">
-          <!-- Set A: 보라색 카드 (1초어휘 긴급처방전 35제) -->
-          <div class="bg-gradient-to-br from-[#9333EA] via-[#A855F7] to-[#7E22CE] rounded-3xl p-4 text-white shadow-[0_5px_0_0_#6B21A8]">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-[11px] font-black bg-white/20 px-2.5 py-0.5 rounded-full">🔥 SET A · 1초어휘</span>
-              <span class="text-[11px] font-extrabold bg-black/20 px-2.5 py-0.5 rounded-full">${progA.done}/${progA.total} 완료</span>
-            </div>
-            <h2 class="text-[18px] font-black tracking-tight">1초어휘 긴급처방전 35제</h2>
-            <p class="text-xs text-purple-100 mt-0.5">괄호 안 인라인 선택 · 시험 직전 필수 어휘</p>
-            <div class="mt-2.5 flex items-center gap-2">
-              <div class="flex-1 h-2.5 bg-black/20 rounded-full overflow-hidden">
-                <div class="progress-fill h-full bg-[#FFC800] rounded-full" style="width:${progA.pct}%"></div>
-              </div>
-              <span class="text-xs font-black text-yellow-200 w-9 text-right">${progA.pct}%</span>
-            </div>
-            <div class="mt-3 grid grid-cols-2 gap-2">
-              <button onclick="openSetModal('urgent35')" class="btn-3d btn-gold py-2.5 rounded-2xl font-black text-xs">⚡ 구간·랜덤 선택</button>
-              <button onclick="launchSpecialSet('urgent35','all_order')" class="btn-3d bg-white text-purple-800 py-2.5 rounded-2xl font-black text-xs" style="--btn-shadow:#DDD6FE; box-shadow:0 4px 0 0 #DDD6FE;">바로 시작 →</button>
-            </div>
-          </div>
+      const coreIds = ['collocation', 'verb_prep', 'tense', 'word_form'];
+      const coreQs = QUESTION_BANK.filter(q => coreIds.includes(q.category));
+      const coreDone = coreQs.filter(q => state.answeredCorrectIds.includes(q.id)).length;
+      const progCore = { done: coreDone, total: coreQs.length, pct: Math.round((coreDone / coreQs.length) * 100) };
 
-          <!-- Set B: 에메랄드/청록 카드 (혼동어휘 1초컷! 연어 35제) -->
-          <div class="bg-gradient-to-br from-[#0D9488] via-[#14B8A6] to-[#0F766E] rounded-3xl p-4 text-white shadow-[0_5px_0_0_#115E59]">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-[11px] font-black bg-white/20 px-2.5 py-0.5 rounded-full">⚡ SET B · 고득점 연어</span>
-              <span class="text-[11px] font-extrabold bg-black/20 px-2.5 py-0.5 rounded-full">${progB.done}/${progB.total} 완료</span>
-            </div>
-            <h2 class="text-[18px] font-black tracking-tight">혼동어휘 1초컷! 연어 35제</h2>
-            <p class="text-xs text-teal-100 mt-0.5">정답은 연어에 있다 · 강사 핵심 필기노트 포함</p>
-            <div class="mt-2.5 flex items-center gap-2">
-              <div class="flex-1 h-2.5 bg-black/20 rounded-full overflow-hidden">
-                <div class="progress-fill h-full bg-[#FFC800] rounded-full" style="width:${progB.pct}%"></div>
-              </div>
-              <span class="text-xs font-black text-yellow-200 w-9 text-right">${progB.pct}%</span>
-            </div>
-            <div class="mt-3 grid grid-cols-2 gap-2">
-              <button onclick="openSetModal('colloc35')" class="btn-3d btn-gold py-2.5 rounded-2xl font-black text-xs">⚡ 구간·랜덤 선택</button>
-              <button onclick="launchSpecialSet('colloc35','all_order')" class="btn-3d bg-white text-teal-800 py-2.5 rounded-2xl font-black text-xs" style="--btn-shadow:#99F6E4; box-shadow:0 4px 0 0 #99F6E4;">바로 시작 →</button>
-            </div>
-          </div>
-
-          <!-- Set C: 초록 카드 (스피드 PART 5 단서찾기 15제) -->
-          <div class="bg-gradient-to-br from-[#58CC02] via-[#4BB500] to-[#3E9600] rounded-3xl p-4 text-white shadow-[0_5px_0_0_#2F7300]">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-[11px] font-black bg-white/20 px-2.5 py-0.5 rounded-full">⏱️ SET C · 스피드 특집</span>
-              <span class="text-[11px] font-extrabold bg-black/20 px-2.5 py-0.5 rounded-full">${progC.done}/${progC.total} 완료</span>
-            </div>
-            <h2 class="text-[18px] font-black tracking-tight">스피드 PART 5 단서찾기 15제</h2>
-            <p class="text-xs text-lime-100 mt-0.5">혼동문법 + 어휘 · 3분 컷 초스피드 단서 찾기</p>
-            <div class="mt-2.5 flex items-center gap-2">
-              <div class="flex-1 h-2.5 bg-black/20 rounded-full overflow-hidden">
-                <div class="progress-fill h-full bg-[#FFC800] rounded-full" style="width:${progC.pct}%"></div>
-              </div>
-              <span class="text-xs font-black text-yellow-200 w-9 text-right">${progC.pct}%</span>
-            </div>
-            <div class="mt-3 grid grid-cols-2 gap-2">
-              <button onclick="openSetModal('speed15')" class="btn-3d btn-gold py-2.5 rounded-2xl font-black text-xs">🎲 순서·랜덤 선택</button>
-              <button onclick="launchSpecialSet('speed15','all_order')" class="btn-3d bg-white text-green-800 py-2.5 rounded-2xl font-black text-xs" style="--btn-shadow:#BBF7D0; box-shadow:0 4px 0 0 #BBF7D0;">바로 시작 →</button>
-            </div>
-          </div>
-
-          <!-- Set D: 네이비/골드 카드 (토익 비즈니스 고급 연어 25) -->
-          <div class="bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] rounded-3xl p-4 text-white shadow-[0_5px_0_0_#020617] border border-amber-400/30">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-[11px] font-black bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full">👑 SET D · 고급 연어 카드</span>
-              <span class="text-[11px] font-extrabold bg-white/10 text-amber-200 px-2.5 py-0.5 rounded-full">암기 ${bizDone}/25</span>
-            </div>
-            <h2 class="text-[18px] font-black tracking-tight text-amber-50">토익 비즈니스 고급 연어 25</h2>
-            <p class="text-xs text-slate-300 mt-0.5">연어·뜻 + 실전 예문 카드 보기 & 빈칸 퀴즈</p>
-            <div class="mt-2.5 flex items-center gap-2">
-              <div class="flex-1 h-2.5 bg-white/15 rounded-full overflow-hidden">
-                <div class="progress-fill h-full bg-[#FFC800] rounded-full" style="width:${bizPct}%"></div>
-              </div>
-              <span class="text-xs font-black text-amber-300 w-9 text-right">${bizPct}%</span>
-            </div>
-            <div class="mt-3 grid grid-cols-2 gap-2">
-              <button onclick="openBizStudy('card')" class="btn-3d btn-gold py-2.5 rounded-2xl font-black text-xs">📖 연어 & 예문 카드</button>
-              <button onclick="startBizBlankQuiz(true)" class="btn-3d bg-white text-slate-900 py-2.5 rounded-2xl font-black text-xs" style="--btn-shadow:#CBD5E1; box-shadow:0 4px 0 0 #CBD5E1;">🎯 빈칸 퀴즈 풀기</button>
-            </div>
-          </div>
-
-          <!-- Set E: 로즈/마젠타-인디고 카드 (고퀄 1초 연어 + 혼동어휘 특집전 30제) -->
-          <div class="bg-gradient-to-br from-[#E11D48] via-[#EC4899] to-[#6366F1] rounded-3xl p-4 text-white shadow-[0_5px_0_0_#9F1239]">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-[11px] font-black bg-white/20 px-2.5 py-0.5 rounded-full">💎 SET E · Part 5 실전 4지선다</span>
-              <span class="text-[11px] font-extrabold bg-black/20 px-2.5 py-0.5 rounded-full">${progE.done}/${progE.total} 완료</span>
-            </div>
-            <h2 class="text-[18px] font-black tracking-tight">고퀄 1초 연어 + 혼동어휘 특집전 30제</h2>
-            <p class="text-xs text-pink-100 mt-0.5">실전 Part 5 (A/B/C/D) 객관식 · 정답·오답 핵심 해설</p>
-            <div class="mt-2.5 flex items-center gap-2">
-              <div class="flex-1 h-2.5 bg-black/20 rounded-full overflow-hidden">
-                <div class="progress-fill h-full bg-[#FFC800] rounded-full" style="width:${progE.pct}%"></div>
-              </div>
-              <span class="text-xs font-black text-yellow-200 w-9 text-right">${progE.pct}%</span>
-            </div>
-            <div class="mt-3 grid grid-cols-2 gap-2">
-              <button onclick="launchSpecialSet('hq30','all_order')" class="btn-3d btn-gold py-2.5 rounded-2xl font-black text-xs">📋 순서대로 (1~30번)</button>
-              <button onclick="launchSpecialSet('hq30','all_random')" class="btn-3d bg-white text-pink-700 py-2.5 rounded-2xl font-black text-xs" style="--btn-shadow:#FBCFE8; box-shadow:0 4px 0 0 #FBCFE8;">🎲 랜덤 30제</button>
-              <button onclick="launchSpecialSet('hq30','half1')" class="btn-3d bg-white/15 hover:bg-white/20 text-white border border-white/30 py-2 rounded-xl font-extrabold text-xs" style="--btn-shadow:rgba(0,0,0,0.22); box-shadow:0 3px 0 0 rgba(0,0,0,0.22);">1~15번</button>
-              <button onclick="launchSpecialSet('hq30','half2')" class="btn-3d bg-white/15 hover:bg-white/20 text-white border border-white/30 py-2 rounded-xl font-extrabold text-xs" style="--btn-shadow:rgba(0,0,0,0.22); box-shadow:0 3px 0 0 rgba(0,0,0,0.22);">16~30번</button>
-            </div>
-          </div>
-        </section>
-      `;
-
-      const coreUnitsHtml = `
-        <section class="space-y-3">
-          ${UNITS.map((unit, idx) => {
-            const unitQs = QUESTION_BANK.filter(q => q.category === unit.id);
-            const unitMastered = unitQs.filter(q => state.answeredCorrectIds.includes(q.id)).length;
-            const unitPct = Math.round((unitMastered / unitQs.length) * 100);
-            return `
-              <div class="bg-white border-2 border-duoBorder rounded-2xl p-4 shadow-[0_3px_0_0_#E5E5E5]">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 border-2"
-                         style="background-color: ${unit.softBg}; border-color: ${unit.color}40;">
-                      ${unit.icon}
-                    </div>
-                    <div>
-                      <div class="flex items-center gap-1.5">
-                        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full" style="background-color:${unit.softBg}; color:${unit.darkColor};">UNIT ${idx + 1}</span>
-                        ${unitMastered === unitQs.length ? '<span class="text-[11px] font-extrabold text-duoGreen">✓ 마스터</span>' : ''}
-                      </div>
-                      <h3 class="text-[16px] font-extrabold text-duoText mt-0.5">${unit.title}</h3>
-                      <p class="text-xs text-duoMuted mt-0.5">${unit.subtitle}</p>
-                    </div>
-                  </div>
-                  <button onclick="startUnitQuiz('${unit.id}')" class="btn-3d shrink-0 px-4 py-2.5 rounded-xl font-extrabold text-xs text-white"
-                          style="background-color:${unit.color}; --btn-shadow:${unit.darkColor}; box-shadow:0 3px 0 0 ${unit.darkColor};">
-                    학습하기
-                  </button>
-                </div>
-                <div class="mt-3 flex items-center gap-2.5">
-                  <div class="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                    <div class="progress-fill h-full rounded-full" style="width:${unitPct}%; background-color:${unit.color};"></div>
-                  </div>
-                  <span class="text-xs font-extrabold text-duoMuted w-10 text-right">${unitMastered}/${unitQs.length}</span>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </section>
-      `;
+      // 6 Compact 2x3 Study Deck Tiles
+      const deckTiles = [
+        {
+          id: 'urgent35',
+          icon: '🔥',
+          title: '1초어휘 35제',
+          subtitle: '긴급처방전 괄호선택',
+          prog: progA,
+          bgClass: 'bg-gradient-to-br from-[#9333EA] to-[#7E22CE] text-white',
+          shadow: '#581C87',
+          badgeClass: 'bg-white/20 text-white',
+          subClass: 'text-purple-100',
+          trackClass: 'bg-black/20',
+          barColor: '#FFC800'
+        },
+        {
+          id: 'colloc35',
+          icon: '⚡',
+          title: '혼동연어 35제',
+          subtitle: '연어 1초컷 + 노트',
+          prog: progB,
+          bgClass: 'bg-gradient-to-br from-[#14B8A6] to-[#0F766E] text-white',
+          shadow: '#115E59',
+          badgeClass: 'bg-white/20 text-white',
+          subClass: 'text-teal-100',
+          trackClass: 'bg-black/20',
+          barColor: '#FFC800'
+        },
+        {
+          id: 'speed15',
+          icon: '⏱️',
+          title: '단서찾기 15제',
+          subtitle: '스피드 문법·어휘',
+          prog: progC,
+          bgClass: 'bg-gradient-to-br from-[#58CC02] to-[#46A302] text-white',
+          shadow: '#2F7300',
+          badgeClass: 'bg-white/20 text-white',
+          subClass: 'text-lime-100',
+          trackClass: 'bg-black/20',
+          barColor: '#FFC800'
+        },
+        {
+          id: 'biz25',
+          icon: '👑',
+          title: '고급연어 25',
+          subtitle: '카드암기 & 퀴즈',
+          prog: progD,
+          bgClass: 'bg-gradient-to-br from-[#1E293B] to-[#0F172A] text-white border border-amber-400/40',
+          shadow: '#020617',
+          badgeClass: 'bg-amber-400/20 text-amber-300',
+          subClass: 'text-slate-300',
+          trackClass: 'bg-white/15',
+          barColor: '#FFC800'
+        },
+        {
+          id: 'hq30',
+          icon: '🎯',
+          title: '실전특집 30제',
+          subtitle: 'Part 5 4지선다',
+          prog: progE,
+          bgClass: 'bg-gradient-to-br from-[#EC4899] to-[#BE185D] text-white',
+          shadow: '#831843',
+          badgeClass: 'bg-white/20 text-white',
+          subClass: 'text-pink-100',
+          trackClass: 'bg-black/20',
+          barColor: '#FFC800'
+        },
+        {
+          id: 'core36',
+          icon: '📘',
+          title: '핵심문법 36제',
+          subtitle: '4대 영역 기출',
+          prog: progCore,
+          bgClass: 'bg-gradient-to-br from-[#1CB0F6] to-[#1899D6] text-white',
+          shadow: '#0369A1',
+          badgeClass: 'bg-white/20 text-white',
+          subClass: 'text-sky-100',
+          trackClass: 'bg-black/20',
+          barColor: '#FFC800'
+        }
+      ];
 
       return `
-        <!-- Sticky Top Header -->
-        <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b-2 border-duoBorder px-4 py-3 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-duoGreen flex items-center justify-center text-white font-black text-sm shadow-[0_2px_0_0_#46A302]">P5</div>
-            <div>
-              <h1 class="text-sm font-black text-duoText leading-none tracking-tight">TOEIC Part 5</h1>
-              <span class="text-[10px] font-bold text-duoGreen">1초 컷 기출 & 연어 마스터</span>
-            </div>
+        <!-- Compact Top Bar -->
+        <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b-2 border-duoBorder px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-duoGreen flex items-center justify-center text-white font-black text-xs shadow-[0_2px_0_0_#46A302] shrink-0">P5</div>
+            <h1 class="text-[14px] font-black text-duoText tracking-tight truncate">TOEIC P5 마스터</h1>
           </div>
-          <div class="flex items-center gap-2">
-            <div class="flex items-center gap-1 bg-orange-50 px-2.5 py-1 rounded-xl border border-orange-200">
-              <span class="text-sm">🔥</span>
-              <span class="text-xs font-extrabold text-orange-600">${state.streak}</span>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <!-- Compact Streak / XP Pill -->
+            <div class="flex items-center gap-1.5 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200/80">
+              <span class="text-xs font-black text-orange-600">🔥${state.streak}</span>
+              <span class="text-amber-300 text-[10px]">|</span>
+              <span class="text-xs font-black text-amber-600">⚡${state.xp}</span>
             </div>
-            <div class="flex items-center gap-1 bg-yellow-50 px-2.5 py-1 rounded-xl border border-yellow-200">
-              <span class="text-sm">⚡</span>
-              <span class="text-xs font-extrabold text-amber-600">${state.xp}</span>
-            </div>
-            <button onclick="toggleSound()" class="w-8 h-8 rounded-xl border-2 border-duoBorder flex items-center justify-center text-sm hover:bg-gray-50">
+            <!-- 15s Timer Quick Toggle -->
+            <button
+              onclick="toggleTimerMode()"
+              title="15초 타이머 모드"
+              class="h-8 px-2 rounded-xl border-2 flex items-center justify-center gap-0.5 text-xs font-black transition ${state.timerMode ? 'bg-duoBlueSoft border-duoBlue text-duoBlueDark' : 'bg-white border-duoBorder text-duoMuted'}"
+            >
+              <span>⏱️</span>
+              <span class="text-[10px]">${state.timerMode ? '15s' : 'OFF'}</span>
+            </button>
+            <!-- Sound Mute Quick Toggle -->
+            <button
+              onclick="toggleSound()"
+              title="효과음 켜기/끄기"
+              class="w-8 h-8 rounded-xl border-2 border-duoBorder flex items-center justify-center text-sm bg-white hover:bg-gray-50"
+            >
               ${state.soundEnabled ? '🔊' : '🔇'}
             </button>
           </div>
         </header>
 
-        <main class="flex-1 px-4 py-4 pb-10 space-y-4 bg-[#F7F9FA]">
-          <!-- Overall Mastery & Quick Actions -->
-          <section class="bg-white border-2 border-duoBorder rounded-2xl p-3.5 shadow-[0_3px_0_0_#E5E5E5] space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-duoGreenDark bg-duoGreenSoft/80 px-2.5 py-0.5 rounded-lg">🎓 전체 진도율 ${masteryPct}%</span>
-              <span class="text-xs font-bold text-duoMuted">정답률 <strong class="text-duoText">${accuracy}%</strong> · ${masteredCount}/${totalQuizQ}문항</span>
-            </div>
-            <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
-              <div class="progress-fill h-full bg-duoGreen rounded-full" style="width:${masteryPct}%"></div>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 pt-0.5">
-              <button onclick="startMockExam()" class="btn-3d btn-blue py-2.5 px-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5">
-                <span>🚀</span> 랜덤 모의고사 (10)
-              </button>
-              <button onclick="openReviewHub()" class="btn-3d btn-outline py-2.5 px-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5">
-                <span>📌</span> 오답·북마크
-                <span class="px-1.5 py-0.5 rounded-full text-[10px] ${reviewCount > 0 ? 'bg-duoRed text-white' : 'bg-gray-100 text-duoMuted'}">${reviewCount}</span>
-              </button>
-            </div>
-          </section>
-
-          <!-- 15s Timer Toggle -->
-          <section class="bg-white border-2 border-duoBorder rounded-2xl px-4 py-2.5 flex items-center justify-between shadow-[0_2px_0_0_#E5E5E5]">
-            <div class="flex items-center gap-2.5">
-              <span class="text-lg">⏱️</span>
-              <div>
-                <div class="text-xs font-extrabold text-duoText">실전 15초 타이머 모드</div>
-                <div class="text-[11px] text-duoMuted">문제당 15초 제한 · 정답 시 +3 XP</div>
+        <!-- Zero-Scroll One-Screen Dashboard -->
+        <main class="flex-1 px-3.5 py-3 flex flex-col justify-between gap-3 bg-[#F7F9FA]">
+          <!-- Compact Overall Progress Bar -->
+          <section class="bg-white border-2 border-duoBorder rounded-2xl px-3.5 py-2.5 shadow-[0_2px_0_0_#E5E5E5] flex items-center gap-3">
+            <div class="flex-1 space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-black text-duoGreenDark">🎓 전체 진도 ${masteryPct}%</span>
+                <span class="font-bold text-duoMuted">정답률 <strong class="text-duoText">${accuracy}%</strong> · ${masteredCount}/${totalQuizQ}</span>
+              </div>
+              <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div class="progress-fill h-full bg-duoGreen rounded-full" style="width:${masteryPct}%"></div>
               </div>
             </div>
-            <button onclick="toggleTimerMode()" class="toggle-track w-11 h-6 rounded-full p-0.5 flex items-center ${state.timerMode ? 'bg-duoBlue' : 'bg-gray-300'}">
-              <div class="toggle-thumb w-5 h-5 bg-white rounded-full shadow-sm ${state.timerMode ? 'translate-x-5' : 'translate-x-0'}"></div>
-            </button>
           </section>
 
-          <!-- Home Category Tabs -->
-          <div class="grid grid-cols-2 gap-2 bg-gray-200/80 p-1 rounded-2xl">
-            <button onclick="setHomeTab('special')" class="py-2.5 rounded-xl text-xs font-black transition ${state.homeTab === 'special' ? 'bg-white text-purple-700 shadow-sm' : 'text-duoMuted'}">
-              🔥 긴급처방전 & 연어 (5)
-            </button>
-            <button onclick="setHomeTab('core')" class="py-2.5 rounded-xl text-xs font-black transition ${state.homeTab === 'core' ? 'bg-white text-duoGreenDark shadow-sm' : 'text-duoMuted'}">
-              📘 Part 5 핵심 4대영역
-            </button>
-          </div>
+          <!-- 2x3 Study Deck Tile Grid -->
+          <section class="grid grid-cols-2 gap-3 flex-1 content-stretch">
+            ${deckTiles.map(tile => `
+              <button
+                onclick="openSetModal('${tile.id}')"
+                class="deck-tile ${tile.bgClass} rounded-2xl p-3.5 text-left flex flex-col justify-between min-h-[126px]"
+                style="--tile-shadow: ${tile.shadow}; box-shadow: 0 4px 0 0 ${tile.shadow};"
+              >
+                <div class="flex items-center justify-between w-full">
+                  <span class="text-2xl leading-none">${tile.icon}</span>
+                  <span class="text-[11px] font-black px-2 py-0.5 rounded-full tabular-nums ${tile.badgeClass}">
+                    ${tile.prog.done}/${tile.prog.total}
+                  </span>
+                </div>
 
-          ${state.homeTab === 'special' ? specialTabHtml : coreUnitsHtml}
+                <div class="mt-2">
+                  <div class="text-[15px] font-black tracking-tight leading-snug">${tile.title}</div>
+                  <div class="text-[11px] font-medium mt-0.5 truncate ${tile.subClass}">${tile.subtitle}</div>
+                </div>
+
+                <div class="mt-2.5 flex items-center gap-1.5 w-full">
+                  <div class="flex-1 h-2 rounded-full overflow-hidden ${tile.trackClass}">
+                    <div class="progress-fill h-full rounded-full" style="width:${tile.prog.pct}%; background-color:${tile.barColor};"></div>
+                  </div>
+                  <span class="text-[10px] font-black opacity-90 tabular-nums w-7 text-right">${tile.prog.pct}%</span>
+                </div>
+              </button>
+            `).join('')}
+          </section>
+
+          <!-- Compact Bottom Action Bar -->
+          <section class="grid grid-cols-2 gap-2.5 pt-0.5">
+            <button onclick="startMockExam()" class="btn-3d btn-blue py-3.5 px-3 rounded-2xl font-black text-xs flex items-center justify-center gap-1.5">
+              <span>🎲</span>
+              <span>랜덤 모의고사 (10문)</span>
+            </button>
+            <button onclick="openReviewHub()" class="btn-3d btn-outline py-3.5 px-3 rounded-2xl font-black text-xs flex items-center justify-center gap-1.5">
+              <span>⭐</span>
+              <span>오답·북마크</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black ${reviewCount > 0 ? 'bg-duoRed text-white' : 'bg-gray-100 text-duoMuted'}">${reviewCount}</span>
+            </button>
+          </section>
         </main>
       `;
     }
@@ -2049,6 +1239,10 @@
     function startUnitQuiz(unitId) {
       const meta = getCategoryMeta(unitId);
       startQuiz(QUESTION_BANK.filter(q => q.category === unitId), `${meta.title} 집중 훈련`, true);
+    }
+    function launchCoreAllRandom() {
+      const coreIds = ['collocation', 'verb_prep', 'tense', 'word_form'];
+      startQuiz(QUESTION_BANK.filter(q => coreIds.includes(q.category)), '핵심문법 36제 전체 랜덤', true);
     }
     function startMockExam() { startQuiz(shuffleArray(QUESTION_BANK).slice(0, 10), '실전 랜덤 모의고사', true); }
     function retryWrongItems() { startQuiz([...state.quiz.sessionWrongItems], '오답 바로 복습', false); }
