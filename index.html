@@ -65,7 +65,6 @@
       overflow-x: hidden;
     }
 
-    /* Mobile-first app shell */
     .app-shell {
       max-width: 480px;
       min-height: 100dvh;
@@ -88,7 +87,6 @@
       }
     }
 
-    /* Tactile Duolingo 3D Buttons */
     .btn-3d {
       transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
       user-select: none;
@@ -138,6 +136,12 @@
       color: #FFFFFF;
       box-shadow: 0 4px 0 0 #BE185D;
     }
+    .btn-orange {
+      --btn-shadow: #C2410C;
+      background-color: #F97316;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 0 #C2410C;
+    }
     .btn-gold {
       --btn-shadow: #D9A600;
       background-color: #FFC800;
@@ -162,7 +166,6 @@
       box-shadow: 0 1px 0 0 #E5E5E5 !important;
     }
 
-    /* 2x3 One-Screen Deck Tile */
     .deck-tile {
       transition: transform 0.08s ease, box-shadow 0.08s ease;
       user-select: none;
@@ -172,7 +175,6 @@
       box-shadow: 0 1px 0 0 var(--tile-shadow, #E5E5E5) !important;
     }
 
-    /* Option Card Styling */
     .option-card {
       border: 2px solid #E5E5E5;
       box-shadow: 0 3px 0 0 #E5E5E5;
@@ -201,7 +203,6 @@
       color: #D92626;
     }
 
-    /* Inline Choice Pill Buttons */
     .inline-pill {
       display: inline-flex;
       align-items: center;
@@ -250,7 +251,6 @@
       box-shadow: 0 2px 0 0 #E5E5E5;
     }
 
-    /* Progress Bar Shine */
     .progress-fill {
       position: relative;
       overflow: hidden;
@@ -267,7 +267,6 @@
       border-radius: 999px;
     }
 
-    /* Animations */
     @keyframes slideUpDrawer {
       from { transform: translateY(100%); opacity: 0.7; }
       to { transform: translateY(0); opacity: 1; }
@@ -312,7 +311,7 @@
   <script>
     /**
      * =========================================================================
-     * 1. WEB AUDIO SOUND ENGINE (No external audio URLs)
+     * 1. WEB AUDIO SOUND ENGINE
      * =========================================================================
      */
     const SoundEngine = (() => {
@@ -378,12 +377,13 @@
       colloc35: { badge: '혼동연어 35제', title: '혼동어휘 1초컷! 연어 35제', icon: '⚡', color: '#14B8A6', darkColor: '#0F766E', softBg: '#CCFBF1' },
       speed15:  { badge: '단서찾기 15제', title: '스피드 PART 5 단서찾기 15제', icon: '⏱️', color: '#58CC02', darkColor: '#46A302', softBg: '#D7FFB8' },
       hq30:     { badge: '실전특집 30제', title: '고퀄 1초 연어 + 혼동어휘 특집전 30제', icon: '🎯', color: '#EC4899', darkColor: '#BE185D', softBg: '#FCE7F3' },
+      apr13:    { badge: '긴급처방 25제', title: '4월 13일 긴급처방전 25제', icon: '💊', color: '#F97316', darkColor: '#C2410C', softBg: '#FFEDD5' },
       biz25:    { badge: '고급연어 25', title: '토익 비즈니스 고급 연어 25', icon: '👑', color: '#1E293B', darkColor: '#B45309', softBg: '#FEF3C7' }
     };
 
     /**
      * =========================================================================
-     * 3. SET D: 토익 비즈니스 고급 연어 25 (Card & Blank Quiz Data)
+     * 3. SET D: 토익 비즈니스 고급 연어 25
      * =========================================================================
      */
     const BIZ_COLLOCATIONS_25 = [
@@ -416,12 +416,7 @@
 
     /**
      * =========================================================================
-     * 4. COMPLETE QUESTION BANK (151 Questions Total)
-     *    - SET A: urgent35 (35 inline)
-     *    - SET B: colloc35 (35 inline + slide notes)
-     *    - SET C: speed15 (15 inline)
-     *    - SET E: hq30 (30 standard 4-choice)
-     *    - Core 4 Units: 36 standard 4-choice
+     * 4. COMPLETE QUESTION BANK (176 Questions Total)
      * =========================================================================
      */
     const QUESTION_BANK = [
@@ -548,8 +543,34 @@
       { id: 'hq_29', num: 29, category: 'hq30', type: 'standard', tag: '품사 자리', sentence: '___ results are expected across all regional branches.', options: ['Compare', 'Comparable', 'Comparably', 'Comparing'], answer: 1, keyPoint: 'comparable results (비슷한/유사한 결과)', explanation: '명사 results를 앞에서 수식하는 형용사 자리이므로 Comparable(비슷한, 필적하는)이 정답입니다.', translation: '모든 지역 지점에서 비슷한 결과가 예상된다.' },
       { id: 'hq_30', num: 30, category: 'hq30', type: 'standard', tag: '전치사 연어', sentence: 'Customers can review the design options ___ kitchen floors and countertop before visiting the showroom.', options: ['at', 'off', 'for', 'onto'], answer: 2, keyPoint: 'options for ~ (~에 대한 선택지/옵션)', explanation: '주방 바닥과 조리대"를 위한" 디자인 옵션이라는 용도·대상 전치사 for가 정답입니다.', translation: '고객들은 전시장을 방문하기 전에 주방 바닥과 조리대용 디자인 옵션을 검토할 수 있다.' },
 
+      // ===================== SET F: 4월 13일 긴급처방전 25제 =====================
+      { id: 'a13_1', num: 1, category: 'apr13', type: 'standard', tag: '타동사 목적어', sentence: 'Ms. Harris has scheduled ___ with her immediate supervisor, Ms. Pyo.', options: ['to meet', 'a meeting', 'met', 'meeting'], answer: 1, keyPoint: 'has scheduled (능동) + 목적어 (a meeting)', notes: ['Be scheduled for + N', 'Be scheduled to + V', 'Has been scheduled ...'], explanation: 'has scheduled는 능동태 현재완료이므로 뒤에 명사 목적어가 와야 합니다. 가산단수명사 meeting은 관사가 필요하므로 a meeting이 정답입니다.', translation: '해리스 씨는 직속 상사인 표 씨와의 회의를 잡았다.' },
+      { id: 'a13_2', num: 2, category: 'apr13', type: 'standard', tag: '명사 연어', sentence: 'Dean Gomez, owner of Green Spoon, enjoys working in the intensely competitive ___ of food.', options: ['venue', 'benefit', 'field', 'demand'], answer: 2, keyPoint: 'work in the field of (~분야에서 일하다)', notes: ['Work for / Work under / Work with / work alongside / Work as', 'Work in -> field / industry'], explanation: 'work in ~과 함께 쓰여 식품 "분야(field)"에서 일한다는 뜻이 자연스럽습니다.', translation: '그린 스푼의 대표 딘 고메즈는 경쟁이 매우 치열한 식품 분야에서 일하는 것을 즐긴다.' },
+      { id: 'a13_3', num: 3, category: 'apr13', type: 'standard', tag: '복수 명사 자리', sentence: 'The number of automobile ___ entering the electric vehicle market has increased significantly over the past decade.', options: ['manufacture', 'manufactured', 'manufacturers', 'manufacturing'], answer: 2, keyPoint: 'The number of + 복수명사 (manufacturers)', explanation: 'The number of 뒤에는 복수 가산명사가 와야 하며, 문맥상 전기차 시장에 진입하는 주체는 "제조업체들(manufacturers)"입니다.', translation: '지난 10년간 전기차 시장에 진입하는 자동차 제조업체의 수가 크게 증가했다.' },
+      { id: 'a13_4', num: 4, category: 'apr13', type: 'standard', tag: '형용사 어휘', sentence: "Mr. Reddit's work schedule has been extremely ___, but he still found time to meet with Ms. Chandler.", options: ['faulty', 'private', 'early', 'busy'], answer: 3, keyPoint: 'work schedule + extremely busy', notes: ['faulty / defective / flawed (결함이 있는)', 'early + registration / education'], explanation: 'but 이하(여전히 만날 시간을 냈다)와 대조되는 문맥이므로 일정이 매우 "바빴다(busy)"가 정답입니다.', translation: '레딧 씨의 업무 일정은 매우 바빴지만, 그는 여전히 챈들러 씨를 만날 시간을 냈다.' },
+      { id: 'a13_5', num: 5, category: 'apr13', type: 'standard', tag: '복합관계대명사', sentence: 'After watching the short video, feel free to share ___ comes to mind first.', options: ['whatever', 'anything', 'yourself', 'every'], answer: 0, keyPoint: 'share + whatever + 동사 (명사절)', explanation: '동사 share의 목적어 역할을 하면서 뒤 동사 comes의 주어 역할까지 하는 복합관계대명사 whatever가 정답입니다.', translation: '짧은 영상을 본 후, 가장 먼저 떠오르는 무엇이든 자유롭게 공유해 주세요.' },
+      { id: 'a13_6', num: 6, category: 'apr13', type: 'standard', tag: '복합 명사', sentence: "At Fatim's Market, we're committed to serving your grocery ___ with quality products and exceptional customer service.", options: ['necessary', 'needs', 'necessarily', 'needing'], answer: 1, keyPoint: 'your grocery needs (식료품 수요/필요)', notes: ['Groceries (식료품)', 'Grocery store (식료품점)'], explanation: '소유격 your와 명사 grocery 뒤에서 목적어를 완성하는 복수명사 needs(필요/수요)가 정답입니다.', translation: '파팀 마켓에서는 고품질 제품과 뛰어난 고객 서비스로 귀하의 식료품 수요를 충족하는 데 전념하고 있습니다.' },
+      { id: 'a13_7', num: 7, category: 'apr13', type: 'standard', tag: '부사절 접속사', sentence: 'At the awards ceremony reception, the refreshments will be served ___ the president delivers a speech.', options: ['once', 'with', 'immediately', 'away'], answer: 0, keyPoint: 'once + 주어 + 동사 (일단 ~하자마자)', explanation: '빈칸 뒤에 주어+동사(the president delivers)가 오므로 접속사 once가 정답입니다. with는 전치사, immediately/away는 부사입니다.', translation: '시상식 리셉션에서 사장이 연설을 마치자마자 다과가 제공될 것이다.' },
+      { id: 'a13_8', num: 8, category: 'apr13', type: 'standard', tag: '혼동 형용사', sentence: 'Over the past 10 years, Ms. Marcelyn has written a ___ column in the Fallonville Post.', options: ['respect', 'respects', 'respectful', 'respected'], answer: 3, keyPoint: 'respected column (존경받는/권위 있는 칼럼)', explanation: '칼럼이 독자들에게 "존경받는/인정받는" 수동 의미이므로 respected가 정답입니다. respectful은 "공손한"입니다.', translation: '지난 10년간 마슬린 씨는 팰런빌 포스트에 권위 있는 칼럼을 기고해 왔다.' },
+      { id: 'a13_9', num: 9, category: 'apr13', type: 'standard', tag: '명사 어휘', sentence: "Dr. Nakamura's lecture on eating habits is part of a ___ sponsored by the university's Department of Health.", options: ['host', 'series', 'partner', 'line'], answer: 1, keyPoint: 'part of a series (연속 강연/시리즈의 일부)', explanation: '강연(lecture)이 대학 보건학과가 후원하는 "시리즈(series)"의 일부라는 문맥이 자연스럽습니다.', translation: '식습관에 관한 나카무라 박사의 강연은 대학 보건학과가 후원하는 시리즈의 일부이다.' },
+      { id: 'a13_10', num: 10, category: 'apr13', type: 'standard', tag: '5형식 help', sentence: 'The specialists at Orenson Solutions help businesses ___ the way they track business expenses.', options: ['simple', 'simpler', 'simply', 'simplify'], answer: 3, keyPoint: 'help + 목적어 + 동사원형(simplify)', explanation: '준사역동사 help는 목적어(businesses) 뒤에 동사원형 또는 to부정사를 취하므로 simplify가 정답입니다.', translation: '오렌슨 솔루션스의 전문가들은 기업이 사업 경비를 추적하는 방식을 간소화하도록 돕는다.' },
+      { id: 'a13_11', num: 11, category: 'apr13', type: 'standard', tag: '전치사 어휘', sentence: 'The featured speaker ___ Little Seoul Event will be announced on Tuesday, October 13.', options: ['among', 'for', 'about', 'by'], answer: 1, keyPoint: 'speaker for + 행사 (~행사의 연설자)', notes: ['Among + 복수명사', '행사를 위해 고용된 연설자 -> for'], explanation: '특정 행사를 "위한" 주요 연설자이므로 전치사 for가 정답입니다. among 뒤에는 복수명사가 와야 합니다.', translation: '리틀 서울 행사의 주요 연설자는 10월 13일 화요일에 발표될 것이다.' },
+      { id: 'a13_12', num: 12, category: 'apr13', type: 'standard', tag: '소유대명사', sentence: 'Most of the vehicles used by our sales associates are not ___ but are leased from Enterprise Rent.', options: ['they', 'their', 'them', 'theirs'], answer: 3, keyPoint: 'are not theirs (그들의 것이 아니다)', notes: ['be동사 뒤에 오는 격은 보어 -> 동격 (theirs = their vehicles)'], explanation: '차량(vehicles)이 영업사원 "그들의 것(theirs)"이 아니라 리스된 것이라는 의미이므로 소유대명사 theirs가 정답입니다.', translation: '우리 영업 사원들이 사용하는 대부분의 차량은 그들의 소유가 아니라 엔터프라이즈 렌트에서 리스한 것이다.' },
+      { id: 'a13_13', num: 13, category: 'apr13', type: 'standard', tag: '현재완료진행', sentence: 'Frederick Molini has been ___ stage costumes for singers and dancers since 2003.', options: ['designs', 'designing', 'designer', 'designed'], answer: 1, keyPoint: 'has been + -ing + 목적어 (능동)', explanation: '빈칸 뒤에 목적어(stage costumes)가 있고 since 2003이 있으므로 능동 현재완료진행 designing이 정답입니다.', translation: '프레더릭 몰리니는 2003년부터 가수와 무용수들을 위한 무대 의상을 디자인해 오고 있다.' },
+      { id: 'a13_14', num: 14, category: 'apr13', type: 'standard', tag: '가산 복수명사', sentence: "Almost half of Shari Fashions' ___ will be out of the office next week to attend the job fair at Boston University.", options: ['employee', 'employment', 'employs', 'employees'], answer: 3, keyPoint: 'half of + 복수명사 (employees)', notes: ['employee (단수 가산명사)', 'employment (불가산명사: 고용)'], explanation: '취업 박람회에 참석하기 위해 자리를 비우는 주체는 사람이며 half of 뒤이므로 복수명사 employees가 정답입니다.', translation: '샤리 패션 직원의 거의 절반이 보스턴 대학교 취업 박람회에 참석하기 위해 다음 주 자리를 비울 것이다.' },
+      { id: 'a13_15', num: 15, category: 'apr13', type: 'standard', tag: '부정어 도치', sentence: '___ has the public relations at Carnegie Textiles been granted sufficient budget for its projects.', options: ['There', 'Even', 'Apparently', 'Seldom'], answer: 3, keyPoint: 'Seldom + 조동사(has) + 주어 + p.p (부정어 도치)', notes: ['There has been (is / are -> be동사)'], explanation: '문두 빈칸 바로 뒤에 조동사 has + 주어 + been granted로 도치가 일어났으므로 부정어 Seldom이 정답입니다.', translation: '카네기 텍스타일의 홍보팀은 프로젝트를 위한 충분한 예산을 좀처럼 배정받지 못했다.' },
+      { id: 'a13_16', num: 16, category: 'apr13', type: 'standard', tag: '형용사 연어', sentence: 'Due to ___ weather conditions, Newcastle Wine Festival will be rescheduled.', options: ['routine', 'severe', 'absolute', 'concerned'], answer: 1, keyPoint: 'severe weather conditions (악천후)', explanation: '행사가 연기될 만한 기상 조건은 "극심한 악천후(severe weather conditions)"가 정답입니다.', translation: '악천후로 인해 뉴캐슬 와인 축제는 일정이 변경될 것이다.' },
+      { id: 'a13_17', num: 17, category: 'apr13', type: 'standard', tag: '자동사 + 전치사', sentence: 'The manager postponed the meeting because he still had to ___ to some other matters.', options: ['care', 'attend', 'talk', 'deal'], answer: 1, keyPoint: 'attend to + 사안/업무 (~을 처리하다)', explanation: '전치사 to와 결합해 다른 업무·사안을 "처리하다"를 뜻하는 동사는 attend입니다. deal은 with와 씁니다.', translation: '매니저는 여전히 다른 사안들을 처리해야 했기 때문에 회의를 연기했다.' },
+      { id: 'a13_18', num: 18, category: 'apr13', type: 'standard', tag: '부사 어휘', sentence: 'Jobs in the service industry are replacing many of the manufacturing jobs that were ___ so prevalent in this province.', options: ['even', 'once', 'finally', 'almost'], answer: 1, keyPoint: 'once (한때, 예전에)', explanation: '과거 시제(were)와 함께 "한때(once) 이 지역에서 매우 흔했던" 제조업 일자리라는 문맥이 자연스럽습니다.', translation: '서비스업 일자리가 한때 이 지역에서 매우 흔했던 많은 제조업 일자리를 대체하고 있다.' },
+      { id: 'a13_19', num: 19, category: 'apr13', type: 'standard', tag: '형용사 + 전치사', sentence: 'Team managers must be ___ for their decisions; otherwise, their team members will not trust them.', options: ['in charge', 'likely', 'accountable', 'entitled'], answer: 2, keyPoint: 'be accountable for (~에 대해 책임이 있다)', notes: ['in charge + of (be charged with)', 'be likely to + V', 'accountable to + 사람/대상 / for (responsible)', 'entitled to + N / V', '회계: accounting / Bookkeeping: 회계 경리'], explanation: '뒤에 전치사 for와 결합해 "책임이 있다"를 뜻하는 형용사는 accountable입니다.', translation: '팀 매니저들은 자신의 결정에 책임을 져야 한다. 그렇지 않으면 팀원들이 그들을 신뢰하지 않을 것이다.' },
+      { id: 'a13_20', num: 20, category: 'apr13', type: 'standard', tag: '부사절 접속사', sentence: 'Kiosks in train stations should be simple and easy to navigate ___ many passengers are seniors.', options: ['once', 'as though', 'given that', 'too'], answer: 2, keyPoint: 'given that + S + V (~라는 점을 고려하면)', explanation: '승객 다수가 고령자라는 "이유/전제"를 이끄는 접속사 given that이 정답입니다.', translation: '많은 승객이 고령자라는 점을 고려하면 기차역의 키오스크는 단순하고 사용하기 쉬워야 한다.' },
+      { id: 'a13_21', num: 21, category: 'apr13', type: 'standard', tag: '형용사 + 전치사', sentence: "The bank's decision to acquire the plot of land ___ to their branch was a good one.", options: ['vacant', 'near', 'adjacent', 'by'], answer: 2, keyPoint: 'adjacent to (~에 인접한)', explanation: '뒤에 전치사 to와 결합해 지점에 "인접한" 부지를 뜻하는 형용사는 adjacent입니다. near/by는 바로 명사를 받습니다.', translation: '지점에 인접한 부지를 매입하기로 한 은행의 결정은 좋은 것이었다.' },
+      { id: 'a13_22', num: 22, category: 'apr13', type: 'standard', tag: '현재완료 + since', sentence: 'Mr. Pascal has been a head chef at Serafino King ___ obtaining a culinary degree in France.', options: ['in', 'when', 'was', 'since'], answer: 3, keyPoint: 'has been ~ since + -ing (~한 이래로)', explanation: '주절이 현재완료(has been)이고 뒤에 과거 기점(프랑스에서 요리 학위를 취득한 이후)이 오므로 since가 정답입니다.', translation: '파스칼 씨는 프랑스에서 요리 학위를 취득한 이래로 세라피노 킹의 수석 셰프로 일해 왔다.' },
+      { id: 'a13_23', num: 23, category: 'apr13', type: 'standard', tag: '사역동사 have + p.p', sentence: "Please always have your parking permit ___ on your car's windshield.", options: ['display', 'displaying', 'to display', 'displayed'], answer: 3, keyPoint: 'have + 사물 목적어 + p.p (displayed)', explanation: '사역동사 have의 목적어(parking permit)가 앞유리에 "부착/표시되는" 수동 관계이므로 과거분사 displayed가 정답입니다.', translation: '차량 앞유리에 항상 주차 허가증을 부착해 두시기 바랍니다.' },
+      { id: 'a13_24', num: 24, category: 'apr13', type: 'standard', tag: '소유격 관계대명사', sentence: 'The Korea Food Association presented the Best Chef of the Year Award to Ms. Dolores, ___ unique recipes have been shared throughout the world.', options: ['that', 'who', 'her', 'whose'], answer: 3, keyPoint: '선행사, whose + 명사 + 동사', explanation: '두 절을 연결하면서 뒤의 명사구(unique recipes)를 수식하는 소유격 관계대명사 whose가 정답입니다.', translation: '한국식품협회는 독특한 레시피가 전 세계에 공유된 돌로레스 씨에게 올해의 최우수 셰프상을 수여했다.' },
+      { id: 'a13_25', num: 25, category: 'apr13', type: 'standard', tag: '전치사구', sentence: 'Please submit your application by Friday ___ your resume and a sample work.', options: ['inclusive', 'through', 'together', 'along with'], answer: 3, keyPoint: 'along with + 명사 (~와 함께)', explanation: '이력서 및 샘플 작업물"과 함께" 제출하라는 뜻의 전치사구 along with가 정답입니다. together는 with가, inclusive는 of가 필요합니다.', translation: '이력서와 샘플 작업물과 함께 금요일까지 지원서를 제출해 주세요.' },
+
       // ===================== CORE 4 UNITS (36 Questions) =====================
-      // Unit 1: Collocation (9)
       { id: 'c_1', category: 'collocation', type: 'standard', tag: '부사-동사', sentence: 'Employees must ___ adhere to the safety guidelines in the laboratory.', options: ['strictly', 'broadly', 'slightly', 'scarcely'], answer: 0, keyPoint: 'strictly adhere to (엄격히 준수하다)', explanation: 'adhere to(준수하다)와 짝을 이루는 대표 부사는 strictly입니다.', translation: '직원들은 실험실의 안전 지침을 엄격히 준수해야 한다.' },
       { id: 'c_2', category: 'collocation', type: 'standard', tag: '동사-명사', sentence: 'The team worked overtime to ___ the tight production deadline.', options: ['reach', 'meet', 'arrive', 'pass'], answer: 1, keyPoint: 'meet a deadline (마감일을 맞추다)', explanation: 'deadline을 맞추다는 동사는 meet입니다.', translation: '그 팀은 촉박한 생산 마감일을 맞추기 위해 초과 근무를 했다.' },
       { id: 'c_3', category: 'collocation', type: 'standard', tag: '전치사구', sentence: 'All refunds are processed in ___ with company policy.', options: ['accordance', 'allowance', 'assistance', 'attendance'], answer: 0, keyPoint: 'in accordance with (~에 따라)', explanation: '규정·정책에 따라라는 고정 표현은 in accordance with입니다.', translation: '모든 환불은 회사 정책에 따라 처리된다.' },
@@ -560,7 +581,6 @@
       { id: 'c_8', category: 'collocation', type: 'standard', tag: '동사-명사', sentence: 'Our customer service team strives to ___ client inquiries promptly.', options: ['address', 'speak', 'reply', 'talk'], answer: 0, keyPoint: 'address inquiries/concerns (문의/우려를 처리하다)', explanation: '뒤에 전치사 없이 목적어(client inquiries)를 받아 "처리하다/해결하다"를 뜻하는 타동사는 address입니다. reply는 to가 필요합니다.', translation: '고객 서비스 팀은 고객 문의를 신속하게 처리하기 위해 노력한다.' },
       { id: 'c_9', category: 'collocation', type: 'standard', tag: '명사 연어', sentence: 'The factory operates at full ___ during the holiday season.', options: ['capacity', 'capability', 'ability', 'faculty'], answer: 0, keyPoint: 'at full capacity (최대 가동률로)', explanation: '공장·시설이 "최대 가동률로" 돌아갈 때는 at full capacity를 씁니다.', translation: '그 공장은 연말 성수기 동안 최대 가동률로 운영된다.' },
 
-      // Unit 2: Verb & Preposition (9)
       { id: 'vp_1', category: 'verb_prep', type: 'standard', tag: '자동사+전치사', sentence: 'Passengers are kindly asked to ___ from using mobile phones during takeoff.', options: ['refrain', 'avoid', 'prevent', 'stop'], answer: 0, keyPoint: 'refrain from + -ing (~을 삼가다)', explanation: '전치사 from과 함께 "~을 자제하다/삼가다"를 뜻하는 자동사는 refrain입니다. avoid는 바로 동명사를 받습니다.', translation: '승객들은 이륙 중 휴대전화 사용을 삼가 주시기 바랍니다.' },
       { id: 'vp_2', category: 'verb_prep', type: 'standard', tag: '전치사 to', sentence: 'Several board members objected ___ the proposed relocation plan.', options: ['to', 'for', 'with', 'against'], answer: 0, keyPoint: 'object to + 명사/-ing (~에 반대하다)', explanation: 'object는 자동사로 전치사 to와 결합해 "~에 반대하다"를 뜻합니다.', translation: '몇몇 이사회 위원들은 제안된 이전 계획에 반대했다.' },
       { id: 'vp_3', category: 'verb_prep', type: 'standard', tag: '타동사 함정', sentence: 'The delegation will ___ the trade agreement tomorrow morning.', options: ['discuss', 'discuss about', 'talk', 'converse'], answer: 0, keyPoint: 'discuss + 목적어 (about 금지!)', explanation: 'discuss는 완전타동사이므로 뒤에 about을 쓰지 않고 바로 목적어를 받습니다.', translation: '대표단은 내일 아침 무역 협정을 논의할 것이다.' },
@@ -571,7 +591,6 @@
       { id: 'vp_8', category: 'verb_prep', type: 'standard', tag: '자동사+전치사', sentence: 'Our consultancy specializes ___ helping startups enter Asian markets.', options: ['in', 'on', 'at', 'with'], answer: 0, keyPoint: 'specialize in (~을 전문으로 하다)', explanation: '전문 분야를 나타낼 때는 specialize in을 씁니다.', translation: '우리 컨설팅 회사는 스타트업의 아시아 시장 진출을 돕는 것을 전문으로 한다.' },
       { id: 'vp_9', category: 'verb_prep', type: 'standard', tag: '전치사 관용구', sentence: 'Ms. Park is responsible ___ overseeing the annual audit.', options: ['for', 'to', 'of', 'with'], answer: 0, keyPoint: 'be responsible for (~을 책임지다)', explanation: '업무·책임을 나타낼 때는 be responsible for + 명사/-ing를 씁니다.', translation: '박 씨는 연례 감사를 감독할 책임이 있다.' },
 
-      // Unit 3: Tense & Agreement (9)
       { id: 't_1', category: 'tense', type: 'standard', tag: '현재완료 단서', sentence: 'Over the past five years, online sales ___ by more than 40 percent.', options: ['grew', 'have grown', 'grow', 'are growing'], answer: 1, keyPoint: 'Over the past + 기간 → 현재완료', explanation: 'Over the past five years는 과거부터 현재까지의 기간을 나타내므로 현재완료 have grown이 정답입니다.', translation: '지난 5년 동안 온라인 매출은 40% 이상 성장했다.' },
       { id: 't_2', category: 'tense', type: 'standard', tag: '미래완료', sentence: 'By the time the inspector arrives tomorrow, the crew ___ the repairs.', options: ['completes', 'completed', 'will have completed', 'has completed'], answer: 2, keyPoint: 'By the time + 현재(미래대신), will have p.p', explanation: '시간 부사절(arrives tomorrow)이 미래 시점을 가리키므로 주절은 미래완료 will have completed가 정답입니다.', translation: '내일 검사관이 도착할 때쯤이면 작업팀은 수리를 마쳤을 것이다.' },
       { id: 't_3', category: 'tense', type: 'standard', tag: '당위성 가정법', sentence: 'The committee recommended that the budget ___ reviewed immediately.', options: ['is', 'be', 'was', 'has been'], answer: 1, keyPoint: 'recommend that S + (should) + 동사원형', explanation: '제안·요구 동사(recommend/suggest/insist) 뒤 that절에는 (should) 동사원형 be가 옵니다.', translation: '위원회는 예산이 즉시 검토되어야 한다고 권고했다.' },
@@ -582,7 +601,6 @@
       { id: 't_8', category: 'tense', type: 'standard', tag: '수동태 시제', sentence: 'The annual report ___ to all shareholders next Monday.', options: ['will distribute', 'will be distributed', 'distributes', 'has distributed'], answer: 1, keyPoint: 'next Monday + 수동태 (will be p.p)', explanation: '보고서가 "배포되는" 수동 관계이고 next Monday(미래)이므로 will be distributed가 정답입니다.', translation: '연례 보고서는 다음 주 월요일에 모든 주주에게 배포될 것이다.' },
       { id: 't_9', category: 'tense', type: 'standard', tag: '동명사 주어 수일치', sentence: 'Maintaining accurate financial records ___ essential for every business.', options: ['are', 'is', 'were', 'have been'], answer: 1, keyPoint: '동명사 주어(Maintaining ~) + 단수동사', explanation: '주어가 동명사구(Maintaining ~)이므로 단수동사 is가 정답입니다.', translation: '정확한 재무 기록을 유지하는 것은 모든 기업에 필수적이다.' },
 
-      // Unit 4: Word Form (9)
       { id: 'wf_1', category: 'word_form', type: 'standard', tag: '-al 명사', sentence: 'All expense claims require written ___ from a department supervisor.', options: ['approve', 'approval', 'approved', 'approving'], answer: 1, keyPoint: '형용사(written) + 명사(approval)', explanation: '형용사 written 뒤 목적어 자리이므로 -al로 끝나는 명사 approval(승인)이 정답입니다.', translation: '모든 경비 청구에는 부서 관리자의 서면 승인이 필요하다.' },
       { id: 'wf_2', category: 'word_form', type: 'standard', tag: '2형식 보어', sentence: 'Despite the merger, our core product lineup will remain ___.', options: ['unchange', 'unchanged', 'unchangingly', 'change'], answer: 1, keyPoint: 'remain + 형용사/분사 (보어)', explanation: '2형식 동사 remain 뒤에는 형용사 보어가 오며, "변하지 않은" 상태는 unchanged입니다.', translation: '합병에도 불구하고 우리의 핵심 제품 라인업은 변함없이 유지될 것이다.' },
       { id: 'wf_3', category: 'word_form', type: 'standard', tag: '5형식 목적격보어', sentence: 'Many users found the updated navigation menu extremely ___.', options: ['use', 'useful', 'usefully', 'usefulness'], answer: 1, keyPoint: 'find + 목적어 + 형용사 (목적격보어)', explanation: '5형식 동사 find의 목적격보어 자리이므로 형용사 useful이 정답입니다.', translation: '많은 사용자들은 업데이트된 탐색 메뉴가 매우 유용하다고 생각했다.' },
@@ -608,7 +626,6 @@
 
     const defaultState = {
       view: 'home',
-      homeTab: 'special',
       xp: 0,
       streak: 1,
       lastStudyDate: getTodayStr(),
@@ -632,6 +649,7 @@
       quiz: {
         modeTitle: '',
         questions: [],
+        answers: [],
         currentIndex: 0,
         selectedOption: null,
         checked: false,
@@ -651,7 +669,7 @@
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) return structuredClone ? structuredClone(defaultState) : JSON.parse(JSON.stringify(defaultState));
+        if (!saved) return JSON.parse(JSON.stringify(defaultState));
         const parsed = JSON.parse(saved);
         return {
           ...JSON.parse(JSON.stringify(defaultState)),
@@ -708,7 +726,7 @@
 
     /**
      * =========================================================================
-     * 6. HELPERS & QUIZ ENGINE
+     * 6. HELPERS & QUIZ ENGINE (Always Randomized & Numbered from 1)
      * =========================================================================
      */
     function shuffleArray(arr) {
@@ -779,15 +797,16 @@
       }, 100);
     }
 
-    function startQuiz(questions, modeTitle, shouldShuffle = true) {
+    function startQuiz(questions, modeTitle) {
       if (!questions || questions.length === 0) return;
       SoundEngine.tap();
       clearQuizTimer();
-      const list = shouldShuffle ? shuffleArray(questions) : [...questions];
+      const list = shuffleArray(questions);
       state.view = 'quiz';
       state.quiz = {
         modeTitle,
         questions: list,
+        answers: [],
         currentIndex: 0,
         selectedOption: null,
         checked: false,
@@ -807,7 +826,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function startBizBlankQuiz(shouldShuffle = true) {
+    function startBizBlankQuiz() {
       const bizQs = BIZ_COLLOCATIONS_25.map(item => {
         const opts = shuffleArray([item.blankWord, ...item.distractors]);
         const ansIdx = opts.indexOf(item.blankWord);
@@ -825,7 +844,7 @@
           translation: item.translation.replace(/\*\*/g, '')
         };
       });
-      startQuiz(bizQs, '고급 연어 25 빈칸 퀴즈', shouldShuffle);
+      startQuiz(bizQs, '고급 연어 25 빈칸 퀴즈');
     }
 
     function selectOption(idx) {
@@ -872,22 +891,49 @@
           state.wrongIds.push(q.id);
         }
       }
+      state.quiz.answers[state.quiz.currentIndex] = {
+        selectedOption: state.quiz.selectedOption,
+        checked: true,
+        isCorrect,
+        timedOut
+      };
       saveState();
       render();
     }
 
-    function nextQuestion() {
-      SoundEngine.tap();
-      if (state.quiz.currentIndex + 1 < state.quiz.questions.length) {
-        state.quiz.currentIndex += 1;
+    function loadQuestionState(idx) {
+      state.quiz.currentIndex = idx;
+      const saved = state.quiz.answers[idx];
+      if (saved) {
+        state.quiz.selectedOption = saved.selectedOption;
+        state.quiz.checked = saved.checked;
+        state.quiz.isCorrect = saved.isCorrect;
+        state.quiz.timedOut = saved.timedOut;
+        clearQuizTimer();
+      } else {
         state.quiz.selectedOption = null;
         state.quiz.checked = false;
         state.quiz.isCorrect = false;
         state.quiz.timedOut = false;
         state.quiz.questionStartTime = Date.now();
-        render();
-        startQuizTimer();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      render();
+      if (!saved) startQuizTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevQuestion() {
+      if (state.quiz.currentIndex > 0) {
+        SoundEngine.tap();
+        clearQuizTimer();
+        loadQuestionState(state.quiz.currentIndex - 1);
+      }
+    }
+
+    function nextQuestion() {
+      SoundEngine.tap();
+      if (state.quiz.currentIndex + 1 < state.quiz.questions.length) {
+        loadQuestionState(state.quiz.currentIndex + 1);
       } else {
         clearQuizTimer();
         SoundEngine.complete();
@@ -905,10 +951,8 @@
     function openSetModal(setId) {
       SoundEngine.tap();
       const modalRoot = document.getElementById('modal-root');
-      // Switch modal container to bottom-sheet layout
       modalRoot.className = 'fixed inset-0 z-50 flex items-end justify-center bg-black/45 backdrop-blur-[2px]';
 
-      // Helper for solved counts
       const getCount = (catId) => {
         const qs = QUESTION_BANK.filter(q => q.category === catId);
         const done = qs.filter(q => state.answeredCorrectIds.includes(q.id)).length;
@@ -917,7 +961,6 @@
 
       let badgeHtml = '';
       let titleText = '';
-      let subText = '';
       let prog = { done: 0, total: 0, pct: 0 };
       let progressBarColor = '#58CC02';
       let bodyHtml = '';
@@ -928,9 +971,8 @@
         const coreDone = coreQs.filter(q => state.answeredCorrectIds.includes(q.id)).length;
         prog = { done: coreDone, total: coreQs.length, pct: Math.round((coreDone / coreQs.length) * 100) };
         progressBarColor = '#1CB0F6';
-        badgeHtml = `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-duoBlueSoft text-duoBlueDark">📘 Part 5 핵심 4대 영역</span>`;
+        badgeHtml = `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-duoBlueSoft text-duoBlueDark">📘 Part 5</span>`;
         titleText = '핵심문법 36제';
-        subText = '원하는 문법 유닛을 선택하거나 전체 랜덤에 도전하세요.';
         bodyHtml = `
           <div class="grid grid-cols-2 gap-2.5">
             ${UNITS.map(u => {
@@ -942,32 +984,30 @@
                     <span class="text-[11px] font-black px-2 py-0.5 rounded-full" style="background:${u.softBg}; color:${u.darkColor};">${p.done}/${p.total}</span>
                   </div>
                   <div class="text-xs font-black text-duoText">${u.title}</div>
-                  <div class="text-[10px] text-duoMuted truncate">${u.subtitle}</div>
                 </button>
               `;
             }).join('')}
           </div>
           <button onclick="closeModal(); launchCoreAllRandom()" class="btn-3d btn-blue w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-between mt-1">
-            <span>🎲 전체 36제 랜덤 도전</span>
-            <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">전 영역 혼합</span>
+            <span>🚀 전체 시작</span>
+            <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">36문제</span>
           </button>
         `;
       } else if (setId === 'biz25') {
         const bizDone = state.memorizedBizIds.length;
         prog = { done: bizDone, total: BIZ_COLLOCATIONS_25.length, pct: Math.round((bizDone / BIZ_COLLOCATIONS_25.length) * 100) };
         progressBarColor = '#FFC800';
-        badgeHtml = `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">👑 SET D · 고급 연어</span>`;
-        titleText = '토익 비즈니스 고급 연어 25';
-        subText = '연어·예문 카드로 암기하고 빈칸 퀴즈로 실력을 점검하세요.';
+        badgeHtml = `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">👑 고급연어</span>`;
+        titleText = '비즈니스 고급 연어 25';
         bodyHtml = `
           <div class="space-y-2.5">
             <button onclick="closeModal(); openBizStudy('card')" class="btn-3d btn-navy w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-between">
-              <span>🃏 연어 & 예문 카드 보기</span>
-              <span class="text-xs bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">카드·리스트</span>
+              <span>🃏 카드 · 리스트</span>
+              <span class="text-xs bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">25</span>
             </button>
-            <button onclick="closeModal(); startBizBlankQuiz(true)" class="btn-3d btn-gold w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-between">
-              <span>📝 고급 연어 빈칸 퀴즈 (25문)</span>
-              <span class="text-xs bg-black/10 px-2 py-0.5 rounded-full">4지선다</span>
+            <button onclick="closeModal(); startBizBlankQuiz()" class="btn-3d btn-gold w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-between">
+              <span>📝 빈칸 퀴즈</span>
+              <span class="text-xs bg-black/10 px-2 py-0.5 rounded-full">25</span>
             </button>
           </div>
         `;
@@ -975,27 +1015,22 @@
         const meta = SPECIAL_META[setId];
         prog = getCount(setId);
         progressBarColor = meta.color;
-        const is35 = setId === 'urgent35' || setId === 'colloc35';
-        const is30 = setId === 'hq30';
-        const totalCount = is35 ? 35 : (is30 ? 30 : 15);
+        const isStandard = setId === 'hq30' || setId === 'apr13';
+        const totalCount = prog.total;
         const btnColorClass = setId === 'urgent35'
           ? 'btn-purple'
-          : (setId === 'colloc35' ? 'btn-teal' : (is30 ? 'btn-rose' : 'btn-green'));
+          : (setId === 'colloc35' ? 'btn-teal' : (setId === 'hq30' ? 'btn-rose' : (setId === 'apr13' ? 'btn-orange' : 'btn-green')));
         const accentBg = setId === 'urgent35'
           ? 'bg-purple-50 border-purple-200 text-purple-900'
           : (setId === 'colloc35' ? 'bg-teal-50 border-teal-200 text-teal-900' : 'bg-green-50 border-green-200 text-green-900');
 
         badgeHtml = `<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full" style="background:${meta.softBg}; color:${meta.darkColor};">${meta.icon} ${meta.badge}</span>`;
         titleText = meta.title;
-        subText = is30 ? '실전 토익 Part 5 4지선다(A/B/C/D)로 풀어보세요.' : '괄호 안 보기를 터치해 1초 만에 정답을 골라보세요.';
 
         bodyHtml = `
-          ${!is30 ? `
+          ${!isStandard ? `
             <div class="border rounded-2xl px-3.5 py-2.5 flex items-center justify-between ${accentBg}">
-              <div>
-                <div class="text-xs font-extrabold">⚡ 1초 즉각채점 모드</div>
-                <div class="text-[11px] opacity-80">단어를 탭하면 바로 정답·해설 표시</div>
-              </div>
+              <div class="text-xs font-extrabold">⚡ 1초 즉각채점</div>
               <button
                 onclick="toggleInstantGradeInModal('${setId}')"
                 class="toggle-track w-11 h-6 rounded-full p-0.5 flex items-center ${state.instantGrade ? 'bg-duoGreen' : 'bg-gray-300'}"
@@ -1006,34 +1041,15 @@
           ` : ''}
 
           <div class="space-y-2.5">
-            <button onclick="launchSpecialSet('${setId}', 'all_order')" class="btn-3d ${btnColorClass} w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-between">
-              <span>📋 순서대로 (1~${totalCount}번)</span>
-              <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">전체 ${totalCount}문</span>
+            <button onclick="launchSpecialSet('${setId}', ${totalCount})" class="btn-3d ${btnColorClass} w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-between">
+              <span>🚀 시작</span>
+              <span class="text-xs bg-white/25 px-2.5 py-0.5 rounded-full">${totalCount}문제</span>
             </button>
-            <button onclick="launchSpecialSet('${setId}', 'all_random')" class="btn-3d btn-blue w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-between">
-              <span>🎲 랜덤 ${totalCount}제</span>
-              <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">실전감각</span>
-            </button>
-
-            ${is35 ? `
-              <div class="pt-1">
-                <div class="text-[11px] font-extrabold text-duoMuted mb-1.5 px-1">구간별 끊어 풀기 (5분 컷)</div>
-                <div class="grid grid-cols-3 gap-2">
-                  <button onclick="launchSpecialSet('${setId}', 'part1')" class="btn-3d btn-outline py-2.5 rounded-xl font-extrabold text-xs text-duoText">1~12번</button>
-                  <button onclick="launchSpecialSet('${setId}', 'part2')" class="btn-3d btn-outline py-2.5 rounded-xl font-extrabold text-xs text-duoText">13~24번</button>
-                  <button onclick="launchSpecialSet('${setId}', 'part3')" class="btn-3d btn-outline py-2.5 rounded-xl font-extrabold text-xs text-duoText">25~35번</button>
-                </div>
-              </div>
-            ` : ''}
-
-            ${is30 ? `
-              <div class="pt-1">
-                <div class="text-[11px] font-extrabold text-duoMuted mb-1.5 px-1">구간별 끊어 풀기 (실전 15제)</div>
-                <div class="grid grid-cols-2 gap-2">
-                  <button onclick="launchSpecialSet('${setId}', 'half1')" class="btn-3d btn-outline py-2.5 rounded-xl font-extrabold text-xs text-duoText">1~15번</button>
-                  <button onclick="launchSpecialSet('${setId}', 'half2')" class="btn-3d btn-outline py-2.5 rounded-xl font-extrabold text-xs text-duoText">16~30번</button>
-                </div>
-              </div>
+            ${totalCount > 15 ? `
+              <button onclick="launchSpecialSet('${setId}', 10)" class="btn-3d btn-outline w-full py-3 px-4 rounded-2xl font-black text-sm flex items-center justify-between text-duoText">
+                <span>⚡ 10문제 빠르게</span>
+                <span class="text-xs bg-gray-100 text-duoMuted px-2.5 py-0.5 rounded-full">10문제</span>
+              </button>
             ` : ''}
           </div>
         `;
@@ -1041,19 +1057,16 @@
 
       modalRoot.innerHTML = `
         <div class="w-full max-w-[480px] bg-white rounded-t-3xl px-5 pt-3 pb-7 shadow-2xl border-t-2 border-duoBorder animate-drawer space-y-4">
-          <!-- Drag handle -->
           <div class="w-10 h-1.5 bg-gray-200 rounded-full mx-auto"></div>
 
           <div class="flex items-start justify-between gap-2">
             <div>
               ${badgeHtml}
               <h3 class="text-lg font-black text-duoText mt-1.5 leading-tight">${titleText}</h3>
-              <p class="text-xs text-duoMuted mt-0.5">${subText}</p>
             </div>
             <button onclick="closeModal()" class="w-8 h-8 rounded-xl flex items-center justify-center text-gray-400 hover:bg-gray-100 font-bold shrink-0">✕</button>
           </div>
 
-          <!-- Progress Strip -->
           <div class="bg-gray-50 border border-gray-100 rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
             <div class="flex-1 h-2.5 bg-gray-200 rounded-full overflow-hidden">
               <div class="progress-fill h-full rounded-full" style="width:${prog.pct}%; background-color:${progressBarColor};"></div>
@@ -1071,17 +1084,13 @@
       openSetModal(setId);
     }
 
-    function launchSpecialSet(setId, mode) {
+    function launchSpecialSet(setId, count) {
       closeModal();
       const meta = SPECIAL_META[setId];
-      const qs = QUESTION_BANK.filter(q => q.category === setId).sort((a, b) => a.num - b.num);
-      if (mode === 'all_order') startQuiz(qs, `${meta.badge} (순서대로)`, false);
-      else if (mode === 'all_random') startQuiz(qs, `${meta.badge} (랜덤)`, true);
-      else if (mode === 'part1') startQuiz(qs.slice(0, 12), `${meta.badge} (1~12번)`, false);
-      else if (mode === 'part2') startQuiz(qs.slice(12, 24), `${meta.badge} (13~24번)`, false);
-      else if (mode === 'part3') startQuiz(qs.slice(24, 35), `${meta.badge} (25~35번)`, false);
-      else if (mode === 'half1') startQuiz(qs.slice(0, 15), `${meta.badge} (1~15번)`, false);
-      else if (mode === 'half2') startQuiz(qs.slice(15, 30), `${meta.badge} (16~30번)`, false);
+      const qs = shuffleArray(QUESTION_BANK.filter(q => q.category === setId));
+      const picked = count && count < qs.length ? qs.slice(0, count) : qs;
+      const title = count && count < qs.length ? `${meta.badge} (${count}문)` : meta.badge;
+      startQuiz(picked, title);
     }
 
     function openExitModal() {
@@ -1089,13 +1098,12 @@
       const modalRoot = document.getElementById('modal-root');
       modalRoot.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-5 backdrop-blur-[2px]';
       modalRoot.innerHTML = `
-        <div class="w-full max-w-[360px] bg-white rounded-3xl p-6 text-center shadow-2xl border-2 border-duoBorder animate-pop">
-          <div class="text-4xl mb-2">✋</div>
-          <h3 class="text-lg font-extrabold text-duoText mb-1.5">학습을 중단할까요?</h3>
-          <p class="text-sm text-duoMuted mb-6 leading-relaxed">지금 나가면 현재 진행 중인 세션의<br/>연속 콤보가 초기화됩니다.</p>
+        <div class="w-full max-w-[340px] bg-white rounded-3xl p-6 text-center shadow-2xl border-2 border-duoBorder animate-pop">
+          <div class="text-3xl mb-2">✋</div>
+          <h3 class="text-base font-extrabold text-duoText mb-5">학습을 중단할까요?</h3>
           <div class="flex flex-col gap-2.5">
-            <button onclick="closeModal()" class="btn-3d btn-blue w-full py-3 rounded-2xl font-extrabold text-sm">계속 풀기</button>
-            <button onclick="confirmExitQuiz()" class="w-full py-2.5 rounded-2xl font-bold text-sm text-duoRed hover:bg-red-50 transition">홈으로 나가기</button>
+            <button onclick="closeModal()" class="btn-3d btn-blue w-full py-3 rounded-2xl font-extrabold text-sm">계속</button>
+            <button onclick="confirmExitQuiz()" class="w-full py-2.5 rounded-2xl font-bold text-sm text-duoRed hover:bg-red-50 transition">나가기</button>
           </div>
         </div>
       `;
@@ -1116,7 +1124,7 @@
 
     /**
      * =========================================================================
-     * 8. VIEW RENDERERS (One-Screen 2x3 Mobile Dashboard Home)
+     * 8. VIEW RENDERERS (Compact Mobile Tile Dashboard Home)
      * =========================================================================
      */
     function renderHome() {
@@ -1136,6 +1144,7 @@
       const progB = getSetProgress('colloc35');
       const progC = getSetProgress('speed15');
       const progE = getSetProgress('hq30');
+      const progF = getSetProgress('apr13');
       const bizDone = state.memorizedBizIds.length;
       const progD = { done: bizDone, total: BIZ_COLLOCATIONS_25.length, pct: Math.round((bizDone / BIZ_COLLOCATIONS_25.length) * 100) };
 
@@ -1144,13 +1153,12 @@
       const coreDone = coreQs.filter(q => state.answeredCorrectIds.includes(q.id)).length;
       const progCore = { done: coreDone, total: coreQs.length, pct: Math.round((coreDone / coreQs.length) * 100) };
 
-      // 6 Compact 2x3 Study Deck Tiles
       const deckTiles = [
         {
           id: 'urgent35',
           icon: '🔥',
           title: '1초어휘 35제',
-          subtitle: '긴급처방전 괄호선택',
+          subtitle: '긴급처방 괄호선택',
           prog: progA,
           bgClass: 'bg-gradient-to-br from-[#9333EA] to-[#7E22CE] text-white',
           shadow: '#581C87',
@@ -1212,15 +1220,15 @@
           barColor: '#FFC800'
         },
         {
-          id: 'core36',
-          icon: '📘',
-          title: '핵심문법 36제',
-          subtitle: '4대 영역 기출',
-          prog: progCore,
-          bgClass: 'bg-gradient-to-br from-[#1CB0F6] to-[#1899D6] text-white',
-          shadow: '#0369A1',
+          id: 'apr13',
+          icon: '💊',
+          title: '긴급처방 25제',
+          subtitle: '4/13 기출 4지선다',
+          prog: progF,
+          bgClass: 'bg-gradient-to-br from-[#F97316] to-[#C2410C] text-white',
+          shadow: '#9A3412',
           badgeClass: 'bg-white/20 text-white',
-          subClass: 'text-sky-100',
+          subClass: 'text-orange-100',
           trackClass: 'bg-black/20',
           barColor: '#FFC800'
         }
@@ -1235,25 +1243,20 @@
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <!-- Compact Streak / XP Pill -->
             <div class="flex items-center gap-1.5 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200/80">
               <span class="text-xs font-black text-orange-600">🔥${state.streak}</span>
               <span class="text-amber-300 text-[10px]">|</span>
               <span class="text-xs font-black text-amber-600">⚡${state.xp}</span>
             </div>
-            <!-- 15s Timer Quick Toggle -->
             <button
               onclick="toggleTimerMode()"
-              title="15초 타이머 모드"
               class="h-8 px-2 rounded-xl border-2 flex items-center justify-center gap-0.5 text-xs font-black transition ${state.timerMode ? 'bg-duoBlueSoft border-duoBlue text-duoBlueDark' : 'bg-white border-duoBorder text-duoMuted'}"
             >
               <span>⏱️</span>
               <span class="text-[10px]">${state.timerMode ? '15s' : 'OFF'}</span>
             </button>
-            <!-- Sound Mute Quick Toggle -->
             <button
               onclick="toggleSound()"
-              title="효과음 켜기/끄기"
               class="w-8 h-8 rounded-xl border-2 border-duoBorder flex items-center justify-center text-sm bg-white hover:bg-gray-50"
             >
               ${state.soundEnabled ? '🔊' : '🔇'}
@@ -1261,10 +1264,10 @@
           </div>
         </header>
 
-        <!-- Zero-Scroll One-Screen Dashboard -->
-        <main class="flex-1 px-3.5 py-3 flex flex-col justify-between gap-3 bg-[#F7F9FA]">
-          <!-- Compact Overall Progress Bar -->
-          <section class="bg-white border-2 border-duoBorder rounded-2xl px-3.5 py-2.5 shadow-[0_2px_0_0_#E5E5E5] flex items-center gap-3">
+        <!-- Compact One-Screen Dashboard -->
+        <main class="flex-1 px-3.5 py-3 flex flex-col justify-between gap-2.5 bg-[#F7F9FA]">
+          <!-- Overall Progress -->
+          <section class="bg-white border-2 border-duoBorder rounded-2xl px-3.5 py-2 shadow-[0_2px_0_0_#E5E5E5] flex items-center gap-3">
             <div class="flex-1 space-y-1">
               <div class="flex items-center justify-between text-[11px]">
                 <span class="font-black text-duoGreenDark">🎓 전체 진도 ${masteryPct}%</span>
@@ -1276,43 +1279,64 @@
             </div>
           </section>
 
-          <!-- 2x3 Study Deck Tile Grid -->
-          <section class="grid grid-cols-2 gap-3 flex-1 content-stretch">
+          <!-- 2x3 + 1 Study Deck Grid -->
+          <section class="grid grid-cols-2 gap-2.5 flex-1 content-stretch">
             ${deckTiles.map(tile => `
               <button
                 onclick="openSetModal('${tile.id}')"
-                class="deck-tile ${tile.bgClass} rounded-2xl p-3.5 text-left flex flex-col justify-between min-h-[126px]"
+                class="deck-tile ${tile.bgClass} rounded-2xl p-3 text-left flex flex-col justify-between min-h-[106px]"
                 style="--tile-shadow: ${tile.shadow}; box-shadow: 0 4px 0 0 ${tile.shadow};"
               >
                 <div class="flex items-center justify-between w-full">
-                  <span class="text-2xl leading-none">${tile.icon}</span>
+                  <span class="text-xl leading-none">${tile.icon}</span>
                   <span class="text-[11px] font-black px-2 py-0.5 rounded-full tabular-nums ${tile.badgeClass}">
                     ${tile.prog.done}/${tile.prog.total}
                   </span>
                 </div>
 
-                <div class="mt-2">
-                  <div class="text-[15px] font-black tracking-tight leading-snug">${tile.title}</div>
-                  <div class="text-[11px] font-medium mt-0.5 truncate ${tile.subClass}">${tile.subtitle}</div>
+                <div class="mt-1.5">
+                  <div class="text-[14px] font-black tracking-tight leading-snug">${tile.title}</div>
+                  <div class="text-[10.5px] font-medium mt-0.5 truncate ${tile.subClass}">${tile.subtitle}</div>
                 </div>
 
-                <div class="mt-2.5 flex items-center gap-1.5 w-full">
-                  <div class="flex-1 h-2 rounded-full overflow-hidden ${tile.trackClass}">
+                <div class="mt-2 flex items-center gap-1.5 w-full">
+                  <div class="flex-1 h-1.5 rounded-full overflow-hidden ${tile.trackClass}">
                     <div class="progress-fill h-full rounded-full" style="width:${tile.prog.pct}%; background-color:${tile.barColor};"></div>
                   </div>
                   <span class="text-[10px] font-black opacity-90 tabular-nums w-7 text-right">${tile.prog.pct}%</span>
                 </div>
               </button>
             `).join('')}
+
+            <!-- Full-Width 7th Deck Tile: Core Grammar 36 -->
+            <button
+              onclick="openSetModal('core36')"
+              class="deck-tile col-span-2 bg-gradient-to-r from-[#1CB0F6] to-[#1899D6] text-white rounded-2xl px-3.5 py-2.5 text-left flex items-center justify-between gap-3"
+              style="--tile-shadow: #0369A1; box-shadow: 0 4px 0 0 #0369A1;"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-2xl leading-none">📘</span>
+                <div class="min-w-0">
+                  <div class="text-[14px] font-black tracking-tight">핵심문법 36제</div>
+                  <div class="text-[10.5px] font-medium text-sky-100 truncate">콜로케이션 · 동사전치사 · 시제 · 품사</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="w-16 h-2 rounded-full overflow-hidden bg-black/20">
+                  <div class="progress-fill h-full rounded-full" style="width:${progCore.pct}%; background-color:#FFC800;"></div>
+                </div>
+                <span class="text-[11px] font-black bg-white/20 px-2 py-0.5 rounded-full tabular-nums">${progCore.done}/${progCore.total}</span>
+              </div>
+            </button>
           </section>
 
           <!-- Compact Bottom Action Bar -->
           <section class="grid grid-cols-2 gap-2.5 pt-0.5">
-            <button onclick="startMockExam()" class="btn-3d btn-blue py-3.5 px-3 rounded-2xl font-black text-xs flex items-center justify-center gap-1.5">
+            <button onclick="startMockExam()" class="btn-3d btn-blue py-3 px-3 rounded-2xl font-black text-xs flex items-center justify-center gap-1.5">
               <span>🎲</span>
-              <span>랜덤 모의고사 (10문)</span>
+              <span>모의고사 (10문)</span>
             </button>
-            <button onclick="openReviewHub()" class="btn-3d btn-outline py-3.5 px-3 rounded-2xl font-black text-xs flex items-center justify-center gap-1.5">
+            <button onclick="openReviewHub()" class="btn-3d btn-outline py-3 px-3 rounded-2xl font-black text-xs flex items-center justify-center gap-1.5">
               <span>⭐</span>
               <span>오답·북마크</span>
               <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black ${reviewCount > 0 ? 'bg-duoRed text-white' : 'bg-gray-100 text-duoMuted'}">${reviewCount}</span>
@@ -1324,7 +1348,7 @@
 
     /**
      * =========================================================================
-     * 9. SET D SPECIAL STUDY VIEW: 토익 비즈니스 고급 연어 25 (Card & List Mode)
+     * 9. SET D SPECIAL STUDY VIEW: 토익 비즈니스 고급 연어 25
      * =========================================================================
      */
     function renderBizStudy() {
@@ -1340,65 +1364,59 @@
 
       const cardViewHtml = `
         <div class="space-y-4">
-          <!-- Self-test toggles -->
           <div class="flex items-center justify-between gap-2 bg-white border-2 border-duoBorder rounded-2xl p-2.5">
             <button onclick="toggleBizHide('term')" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold transition ${hideTerm ? 'bg-slate-800 text-amber-300' : 'bg-gray-100 text-duoMuted'}">
-              ${hideTerm ? '🙈 연어 가리기 ON' : '👁️ 연어 가리기'}
+              ${hideTerm ? '🙈 연어 숨김' : '👁️ 연어'}
             </button>
             <button onclick="toggleBizHide('meaning')" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold transition ${hideMeaning ? 'bg-slate-800 text-amber-300' : 'bg-gray-100 text-duoMuted'}">
-              ${hideMeaning ? '🙈 뜻 가리기 ON' : '👁️ 뜻 가리기'}
+              ${hideMeaning ? '🙈 뜻 숨김' : '👁️ 뜻'}
             </button>
           </div>
 
-          <!-- Flashcard -->
           <div onclick="revealBizCard()" class="bg-white border-2 border-slate-200 rounded-3xl p-5 shadow-[0_6px_0_0_#E2E8F0] space-y-5 cursor-pointer animate-pop">
             <div class="flex items-center justify-between">
               <span class="text-xs font-black bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
-                👑 고급 연어 #${item.num} / 25
+                👑 #${item.num} / 25
               </span>
               <div class="flex items-center gap-1.5">
                 <button onclick="event.stopPropagation(); toggleBizBookmark('${item.id}')" class="w-9 h-9 rounded-xl border border-duoBorder flex items-center justify-center text-lg ${isStar ? 'bg-yellow-50' : 'bg-white'}">
                   ${isStar ? '⭐' : '☆'}
                 </button>
                 <button onclick="event.stopPropagation(); toggleBizMemorized('${item.id}')" class="px-3 h-9 rounded-xl font-extrabold text-xs border-2 transition ${isMemorized ? 'bg-duoGreenSoft border-duoGreen text-duoGreenDark' : 'bg-gray-50 border-duoBorder text-duoMuted'}">
-                  ${isMemorized ? '✓ 암기 완료' : '암기 체크'}
+                  ${isMemorized ? '✓ 완료' : '암기'}
                 </button>
               </div>
             </div>
 
-            <!-- Collocation & Meaning -->
             <div class="text-center py-4 px-2 bg-slate-50 rounded-2xl border border-slate-100">
               <div class="font-en text-2xl font-black text-slate-900 tracking-tight">
-                ${shouldHideTerm ? '<span class="text-slate-400 text-lg">탭하여 연어 확인 👆</span>' : item.term}
+                ${shouldHideTerm ? '<span class="text-slate-300 text-xl tracking-widest">••••••</span>' : item.term}
               </div>
               <div class="mt-2 text-base font-bold text-slate-600">
-                ${shouldHideMeaning ? '<span class="text-slate-400 text-sm">탭하여 뜻 확인 👆</span>' : item.meaning}
+                ${shouldHideMeaning ? '<span class="text-slate-300 text-sm tracking-widest">••••••</span>' : item.meaning}
               </div>
             </div>
 
-            <!-- Example Sentence & Translation -->
             <div class="space-y-3 pt-1">
               <div class="bg-red-50/40 border border-red-100 rounded-2xl p-4">
-                <div class="text-[11px] font-black text-duoRed mb-1.5">📝 실전 예문</div>
                 <p class="font-en text-[17px] leading-relaxed font-semibold text-slate-800">
                   ${formatBoldRed(item.sentence, shouldHideTerm)}
                 </p>
               </div>
               <div class="bg-gray-50 border border-gray-100 rounded-2xl p-3.5">
                 <p class="text-[14px] leading-relaxed font-medium text-slate-700">
-                  ${shouldHideMeaning ? '<span class="text-gray-400">해석 숨김 (카드를 탭하세요)</span>' : formatBoldRed(item.translation, false)}
+                  ${shouldHideMeaning ? '<span class="text-gray-300 tracking-widest">••••••</span>' : formatBoldRed(item.translation, false)}
                 </p>
               </div>
             </div>
           </div>
 
-          <!-- Prev / Next Navigation -->
           <div class="grid grid-cols-2 gap-3">
             <button onclick="moveBizCard(-1)" ${index === 0 ? 'disabled' : ''} class="btn-3d btn-outline py-3.5 rounded-2xl font-black text-sm">
-              ← 이전 연어
+              이전
             </button>
             <button onclick="moveBizCard(1)" ${index === BIZ_COLLOCATIONS_25.length - 1 ? 'disabled' : ''} class="btn-3d btn-navy py-3.5 rounded-2xl font-black text-sm">
-              다음 연어 →
+              다음
             </button>
           </div>
         </div>
@@ -1432,22 +1450,21 @@
 
       return `
         <header class="sticky top-0 z-20 bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
-          <button onclick="goHome()" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg font-extrabold text-slate-300 hover:bg-white/10">←</button>
+          <button onclick="goHome()" class="px-2.5 py-1.5 rounded-xl text-xs font-black text-slate-200 hover:bg-white/10">홈</button>
           <div class="text-center">
-            <h2 class="text-sm font-black text-amber-300">토익 비즈니스 고급 연어 25</h2>
-            <div class="text-[11px] text-slate-300">암기 완료 ${doneCount} / 25 (${pct}%)</div>
+            <h2 class="text-sm font-black text-amber-300">비즈니스 고급 연어 25</h2>
+            <div class="text-[11px] text-slate-300">${doneCount} / 25 (${pct}%)</div>
           </div>
-          <button onclick="startBizBlankQuiz(true)" class="px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-[11px] font-black">퀴즈</button>
+          <button onclick="startBizBlankQuiz()" class="px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-[11px] font-black">퀴즈</button>
         </header>
 
         <main class="flex-1 px-4 py-4 pb-10 bg-[#F7F9FA] space-y-4">
-          <!-- Mode Switcher: Card vs List -->
           <div class="grid grid-cols-2 gap-2 bg-gray-200/80 p-1 rounded-2xl">
             <button onclick="setBizMode('card')" class="py-2 rounded-xl text-xs font-black transition ${mode === 'card' ? 'bg-white text-slate-900 shadow-sm' : 'text-duoMuted'}">
-              🃏 플래시카드 보기
+              🃏 카드
             </button>
             <button onclick="setBizMode('list')" class="py-2 rounded-xl text-xs font-black transition ${mode === 'list' ? 'bg-white text-slate-900 shadow-sm' : 'text-duoMuted'}">
-              📋 전체 리스트 (25)
+              📋 리스트
             </button>
           </div>
 
@@ -1458,17 +1475,19 @@
 
     /**
      * =========================================================================
-     * 10. QUIZ VIEW RENDERER (Inline Bracket + Standard 4-Choice)
+     * 10. QUIZ VIEW RENDERER (Always Numbered from 1)
      * =========================================================================
      */
     function renderQuiz() {
       const q = state.quiz.questions[state.quiz.currentIndex];
       const meta = getCategoryMeta(q.category);
       const total = state.quiz.questions.length;
+      const displayNum = state.quiz.currentIndex + 1;
       const progressPct = Math.round(((state.quiz.currentIndex + (state.quiz.checked ? 1 : 0)) / total) * 100);
       const isBookmarked = state.bookmarkIds.includes(q.id);
       const isInline = q.type === 'inline';
       const letters = ['A', 'B', 'C', 'D'];
+      const numberPrefix = `<span class="font-en font-black mr-1.5" style="color:${meta.darkColor};">${displayNum}.</span>`;
 
       let questionCardContent = '';
       let optionsSectionHtml = '';
@@ -1486,23 +1505,8 @@
         }).join('<span class="text-gray-400 font-bold mx-0.5">/</span>');
 
         const inlineGroup = `<span class="inline-flex flex-wrap items-center align-middle mx-1 px-1.5 py-0.5 rounded-2xl bg-purple-50/90 border border-purple-200/80"><span class="text-purple-400 font-black mr-0.5">(</span>${pillsHtml}<span class="text-purple-400 font-black ml-0.5">)</span></span>`;
-        const numberPrefix = q.num ? `<span class="font-en font-black mr-1.5" style="color:${meta.darkColor};">${q.num}.</span>` : '';
         questionCardContent = `${numberPrefix}${q.sentence.replace('___', inlineGroup)}`;
-
-        optionsSectionHtml = `
-          <div class="bg-gray-50 border-2 border-duoBorder rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <span>⚡</span>
-              <div>
-                <div class="text-xs font-extrabold text-duoText">즉각 채점 (1초 모드)</div>
-                <div class="text-[11px] text-duoMuted">${state.instantGrade ? '단어를 탭하면 바로 채점됩니다!' : '선택 후 [정답 확인]을 누르세요.'}</div>
-              </div>
-            </div>
-            <button onclick="toggleInstantGrade()" class="toggle-track w-11 h-6 rounded-full p-0.5 flex items-center shrink-0 ${state.instantGrade ? 'bg-duoGreen' : 'bg-gray-300'}">
-              <div class="toggle-thumb w-5 h-5 bg-white rounded-full shadow-sm ${state.instantGrade ? 'translate-x-5' : 'translate-x-0'}"></div>
-            </button>
-          </div>
-        `;
+        optionsSectionHtml = '';
       } else {
         let blankDisplay = '<span class="inline-block min-w-[78px] border-b-[3px] border-duoBlue/60 mx-1 text-center">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>';
         if (state.quiz.selectedOption !== null) {
@@ -1518,7 +1522,6 @@
           blankDisplay = `<span class="inline-block px-2.5 py-0.5 mx-0.5 rounded-lg bg-duoGreenSoft text-duoGreenDark border-b-2 border-duoGreen font-extrabold">${q.options[q.answer]}</span>`;
         }
 
-        const numberPrefix = q.num ? `<span class="font-en font-black mr-1.5" style="color:${meta.darkColor};">${q.num}.</span>` : '';
         questionCardContent = `${numberPrefix}${q.sentence.replace('___', blankDisplay)}`;
 
         optionsSectionHtml = `<div class="space-y-2.5 mt-1">${q.options.map((opt, idx) => {
@@ -1549,10 +1552,9 @@
         }).join('')}</div>`;
       }
 
-      // Extra study notes from slides (Set B & Set A #25)
       const notesHtml = (q.notes && q.notes.length > 0) ? `
         <div class="bg-amber-50/90 rounded-2xl p-3 border border-amber-200/80">
-          <div class="text-[11px] font-black text-amber-800 mb-1">📝 추가 암기 노트 (같이 나오는 표현)</div>
+          <div class="text-[11px] font-black text-amber-800 mb-1">📝 노트</div>
           <ul class="space-y-1">
             ${q.notes.map(n => `<li class="font-en text-xs font-bold text-amber-950 flex items-start gap-1.5"><span class="text-amber-500">•</span><span>${n}</span></li>`).join('')}
           </ul>
@@ -1565,8 +1567,8 @@
         const headerBg = isCorrect ? 'bg-[#D7FFB8] border-duoGreen/40' : 'bg-[#FFDFE0] border-duoRed/40';
         const titleColor = isCorrect ? 'text-[#3E8E00]' : 'text-[#D92626]';
         const titleText = isCorrect
-          ? (state.quiz.combo >= 3 ? `완벽해요! ${state.quiz.combo}연속 1초 컷 🔥` : '완벽해요! 1초 컷 성공 🎯')
-          : (state.quiz.timedOut ? '시간 초과! ⏱️ 핵심 단서를 확인하세요' : '아쉬워요! 핵심 단서를 확인하세요');
+          ? (state.quiz.combo >= 3 ? `🔥 ${state.quiz.combo}연속!` : '정답! 🎯')
+          : (state.quiz.timedOut ? '시간 초과 ⏱️' : '오답');
         const nextBtnClass = isCorrect ? 'btn-green' : 'btn-red';
 
         drawerHtml = `
@@ -1582,20 +1584,23 @@
                 </div>
 
                 <div class="bg-white/95 rounded-2xl p-3 border border-black/5">
-                  <div class="text-[11px] font-extrabold text-duoBlueDark mb-0.5">📌 강사 핵심 공식</div>
+                  <div class="text-[11px] font-extrabold text-duoBlueDark mb-0.5">📌 핵심</div>
                   <div class="font-en text-sm font-extrabold text-duoText">${q.keyPoint}</div>
                 </div>
 
                 ${notesHtml}
 
                 <div class="bg-white/85 rounded-2xl p-3 border border-black/5 space-y-1.5">
-                  <p class="text-[13px] font-medium text-duoText leading-relaxed"><strong class="font-extrabold">해설:</strong> ${q.explanation}</p>
-                  <div class="pt-1.5 border-t border-gray-200/70 text-xs text-duoMuted"><strong class="text-gray-500">해석:</strong> ${q.translation}</div>
+                  <p class="text-[13px] font-medium text-duoText leading-relaxed">${q.explanation}</p>
+                  <div class="pt-1.5 border-t border-gray-200/70 text-xs text-duoMuted">${q.translation}</div>
                 </div>
               </div>
-              <div class="px-5 pb-5 pt-2">
-                <button onclick="nextQuestion()" class="btn-3d ${nextBtnClass} w-full py-3.5 rounded-2xl font-black text-[15px]">
-                  ${state.quiz.currentIndex + 1 < total ? '다음 문제' : '결과 확인하기'}
+              <div class="px-5 pb-5 pt-2 flex items-center gap-2.5">
+                ${state.quiz.currentIndex > 0 ? `
+                  <button onclick="prevQuestion()" class="btn-3d btn-outline px-5 py-3.5 rounded-2xl font-black text-[15px] shrink-0">이전</button>
+                ` : ''}
+                <button onclick="nextQuestion()" class="btn-3d ${nextBtnClass} flex-1 py-3.5 rounded-2xl font-black text-[15px]">
+                  ${state.quiz.currentIndex + 1 < total ? '다음' : '결과'}
                 </button>
               </div>
             </div>
@@ -1605,13 +1610,18 @@
 
       return `
         <header class="sticky top-0 z-20 bg-white px-4 pt-3.5 pb-2.5 border-b border-duoBorder">
-          <div class="flex items-center gap-3">
-            <button onclick="openExitModal()" class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:bg-gray-100 text-xl font-bold">✕</button>
+          <div class="flex items-center gap-2">
+            <button onclick="openExitModal()" class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:bg-gray-100 text-xl font-bold shrink-0">✕</button>
+            <button
+              onclick="prevQuestion()"
+              ${state.quiz.currentIndex === 0 ? 'disabled' : ''}
+              class="h-9 px-2.5 rounded-xl flex items-center justify-center text-xs font-black border border-duoBorder shrink-0 transition ${state.quiz.currentIndex === 0 ? 'text-gray-300 opacity-40 cursor-not-allowed' : 'text-duoText hover:bg-gray-100 active:scale-95'}"
+            >이전</button>
             <div class="flex-1 h-4 bg-gray-100 rounded-full overflow-hidden">
               <div class="progress-fill h-full bg-duoGreen rounded-full" style="width:${progressPct}%"></div>
             </div>
-            <span class="text-xs font-extrabold text-duoMuted tabular-nums w-10 text-right">${state.quiz.currentIndex + 1}/${total}</span>
-            <button onclick="toggleBookmark('${q.id}')" class="w-9 h-9 rounded-xl flex items-center justify-center text-xl ${isBookmarked ? 'bg-yellow-50' : 'hover:bg-gray-100'}">
+            <span class="text-xs font-extrabold text-duoMuted tabular-nums w-10 text-right">${displayNum}/${total}</span>
+            <button onclick="toggleBookmark('${q.id}')" class="w-9 h-9 rounded-xl flex items-center justify-center text-xl shrink-0 ${isBookmarked ? 'bg-yellow-50' : 'hover:bg-gray-100'}">
               ${isBookmarked ? '⭐' : '☆'}
             </button>
           </div>
@@ -1631,7 +1641,14 @@
               <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl" style="background-color:${meta.softBg}; color:${meta.darkColor};">${meta.icon} ${meta.badge}</span>
               <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-blue-50 text-duoBlueDark">${q.tag}</span>
             </div>
-            ${state.quiz.combo >= 2 ? `<span class="text-[11px] font-black text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full animate-pop">🔥 ${state.quiz.combo}연속!</span>` : ''}
+            <div class="flex items-center gap-1.5">
+              ${isInline ? `
+                <button onclick="toggleInstantGrade()" class="text-[11px] font-black px-2.5 py-1 rounded-xl border transition ${state.instantGrade ? 'bg-duoGreenSoft border-duoGreen text-duoGreenDark' : 'bg-gray-100 border-duoBorder text-duoMuted'}">
+                  ⚡ ${state.instantGrade ? 'ON' : 'OFF'}
+                </button>
+              ` : ''}
+              ${state.quiz.combo >= 2 ? `<span class="text-[11px] font-black text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full animate-pop">🔥${state.quiz.combo}</span>` : ''}
+            </div>
           </div>
 
           <div class="bg-[#F9FAFB] border-2 ${isInline ? 'border-purple-200 bg-white shadow-[0_4px_0_0_#F3E8FF]' : 'border-duoBorder'} rounded-2xl p-5 shadow-sm">
@@ -1648,7 +1665,7 @@
             <div class="w-full max-w-[480px] pointer-events-auto bg-white/95 backdrop-blur border-t-2 border-duoBorder px-4 py-3.5">
               <button onclick="checkAnswer(false)" ${state.quiz.selectedOption === null ? 'disabled' : ''}
                       class="btn-3d ${state.quiz.selectedOption !== null ? 'btn-green' : 'bg-gray-200 text-gray-400 shadow-[0_4px_0_0_#D4D4D4]'} w-full py-3.5 rounded-2xl font-black text-[15px]">
-                정답 확인
+                확인
               </button>
             </div>
           </div>
@@ -1687,7 +1704,7 @@
 
             ${wrongItems.length > 0 ? `
               <section class="w-full text-left mt-5 space-y-2.5">
-                <h3 class="text-xs font-black text-duoMuted uppercase px-1">틀린 문제 핵심 정리 (${wrongItems.length})</h3>
+                <h3 class="text-xs font-black text-duoMuted uppercase px-1">오답 핵심 (${wrongItems.length})</h3>
                 ${wrongItems.map(item => `
                   <div class="bg-white border-2 border-duoRedSoft rounded-2xl p-3.5">
                     <div class="flex items-center justify-between mb-1">
@@ -1700,14 +1717,14 @@
               </section>
             ` : `
               <div class="w-full mt-5 bg-duoGreenSoft/60 border-2 border-duoGreen/30 rounded-2xl p-4">
-                <div class="text-sm font-extrabold text-duoGreenDark">✨ 단 한 문제도 틀리지 않았어요!</div>
+                <div class="text-sm font-extrabold text-duoGreenDark">✨ 만점!</div>
               </div>
             `}
           </div>
 
           <div class="w-full space-y-2.5 mt-7">
-            ${wrongItems.length > 0 ? `<button onclick="retryWrongItems()" class="btn-3d btn-blue w-full py-3.5 rounded-2xl font-black text-[15px]">오답 바로 복습하기 (${wrongItems.length}문제)</button>` : ''}
-            <button onclick="goHome()" class="btn-3d btn-green w-full py-3.5 rounded-2xl font-black text-[15px]">홈으로 돌아가기</button>
+            ${wrongItems.length > 0 ? `<button onclick="retryWrongItems()" class="btn-3d btn-blue w-full py-3.5 rounded-2xl font-black text-[15px]">오답 복습 (${wrongItems.length})</button>` : ''}
+            <button onclick="goHome()" class="btn-3d btn-green w-full py-3.5 rounded-2xl font-black text-[15px]">홈</button>
           </div>
         </main>
       `;
@@ -1719,9 +1736,9 @@
 
       return `
         <header class="sticky top-0 z-20 bg-white border-b-2 border-duoBorder px-4 py-3 flex items-center justify-between">
-          <button onclick="goHome()" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg font-extrabold text-duoMuted hover:bg-gray-100">←</button>
-          <h2 class="text-[15px] font-black text-duoText">오답 & 북마크 복습함</h2>
-          <div class="w-9"></div>
+          <button onclick="goHome()" class="px-2.5 py-1.5 rounded-xl text-xs font-black text-duoMuted hover:bg-gray-100">홈</button>
+          <h2 class="text-[15px] font-black text-duoText">오답 & 북마크</h2>
+          <div class="w-10"></div>
         </header>
 
         <main class="flex-1 px-4 py-4 pb-28 bg-[#F7F9FA] space-y-4">
@@ -1747,7 +1764,7 @@
             }).join('') : `
               <div class="bg-white border-2 border-dashed border-duoBorder rounded-2xl p-10 text-center">
                 <div class="text-4xl mb-2">🎉</div>
-                <div class="text-sm font-extrabold text-duoText">복습할 문제가 비어 있어요!</div>
+                <div class="text-sm font-extrabold text-duoText">비어 있음</div>
               </div>
             `}
           </div>
@@ -1756,7 +1773,7 @@
         ${items.length > 0 ? `
           <div class="fixed inset-x-0 bottom-0 z-20 flex justify-center pointer-events-none">
             <div class="w-full max-w-[480px] pointer-events-auto bg-white/95 backdrop-blur border-t-2 border-duoBorder px-4 py-3.5">
-              <button onclick="startReviewQuiz()" class="btn-3d btn-purple w-full py-3.5 rounded-2xl font-black text-[15px]">선택한 ${items.length}문제 집중 복습 시작</button>
+              <button onclick="startReviewQuiz()" class="btn-3d btn-purple w-full py-3.5 rounded-2xl font-black text-[15px]">${items.length}문제 복습</button>
             </div>
           </div>
         ` : ''}
@@ -1768,7 +1785,6 @@
      * 11. NAVIGATION & INTERACTION HANDLERS
      * =========================================================================
      */
-    function setHomeTab(tab) { SoundEngine.tap(); state.homeTab = tab; render(); }
     function toggleTimerMode() { SoundEngine.tap(); state.timerMode = !state.timerMode; saveState(); render(); }
     function toggleInstantGrade() { SoundEngine.tap(); state.instantGrade = !state.instantGrade; saveState(); render(); }
     function toggleSound() { state.soundEnabled = !state.soundEnabled; saveState(); if (state.soundEnabled) SoundEngine.tap(); render(); }
@@ -1825,14 +1841,14 @@
 
     function startUnitQuiz(unitId) {
       const meta = getCategoryMeta(unitId);
-      startQuiz(QUESTION_BANK.filter(q => q.category === unitId), `${meta.title} 집중 훈련`, true);
+      startQuiz(QUESTION_BANK.filter(q => q.category === unitId), meta.title);
     }
     function launchCoreAllRandom() {
       const coreIds = ['collocation', 'verb_prep', 'tense', 'word_form'];
-      startQuiz(QUESTION_BANK.filter(q => coreIds.includes(q.category)), '핵심문법 36제 전체 랜덤', true);
+      startQuiz(QUESTION_BANK.filter(q => coreIds.includes(q.category)), '핵심문법 36제');
     }
-    function startMockExam() { startQuiz(shuffleArray(QUESTION_BANK).slice(0, 10), '실전 랜덤 모의고사', true); }
-    function retryWrongItems() { startQuiz([...state.quiz.sessionWrongItems], '오답 바로 복습', false); }
+    function startMockExam() { startQuiz(shuffleArray(QUESTION_BANK).slice(0, 10), '모의고사'); }
+    function retryWrongItems() { startQuiz([...state.quiz.sessionWrongItems], '오답 복습'); }
     function openReviewHub() { SoundEngine.tap(); state.view = 'review'; render(); }
     function setReviewFilter(f) { SoundEngine.tap(); state.reviewFilter = f; render(); }
     function removeFromReview(qId) {
@@ -1844,7 +1860,7 @@
     function startReviewQuiz() {
       let targetIds = state.reviewFilter === 'wrong' ? state.wrongIds : (state.reviewFilter === 'bookmark' ? state.bookmarkIds : getReviewIds());
       const qs = targetIds.map(id => QUESTION_BANK.find(q => q.id === id)).filter(Boolean);
-      if (qs.length > 0) startQuiz(qs, '취약 문제 복습', true);
+      if (qs.length > 0) startQuiz(qs, '취약 문제 복습');
     }
     function goHome() {
       SoundEngine.tap();
@@ -1863,7 +1879,6 @@
       else if (state.view === 'biz_study') app.innerHTML = renderBizStudy();
     }
 
-    // Keyboard shortcuts for desktop convenience
     document.addEventListener('keydown', (e) => {
       if (state.view === 'biz_study' && state.bizStudy.mode === 'card') {
         if (e.key === 'ArrowRight') moveBizCard(1);
@@ -1874,6 +1889,10 @@
       const q = state.quiz.questions[state.quiz.currentIndex];
       if (!q) return;
       const key = e.key.toLowerCase();
+      if (e.key === 'ArrowLeft') {
+        prevQuestion();
+        return;
+      }
       if (!state.quiz.checked) {
         if ((key === '1' || key === 'a') && q.options.length >= 1) selectOption(0);
         else if ((key === '2' || key === 'b') && q.options.length >= 2) selectOption(1);
