@@ -918,6 +918,14 @@
         sessionWrongItems: [],
         questionStartTime: Date.now(),
         totalTimeMs: 0,
+        timeLeft: 15,
+        timerInterval: null
+      };
+      render();
+      startQuizTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function startBizBlankQuiz(deck = 'biz25') {
       const source = deck === 'ess25'
         ? ESSENTIAL_COLLOCATIONS_25
@@ -1882,6 +1890,9 @@
     function toggleBookmark(qId) {
       SoundEngine.tap();
       state.bookmarkIds = state.bookmarkIds.includes(qId) ? state.bookmarkIds.filter(id => id !== qId) : [...state.bookmarkIds, qId];
+      saveState();
+      render();
+    }
     function openBizStudy(deck = 'biz25', mode = 'card') {
       SoundEngine.tap();
       state.view = 'biz_study';
